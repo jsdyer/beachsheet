@@ -1,138 +1,180 @@
-#!/usr/bin/env python3
-"""Build a browser tool using Python's standard library; no network required."""
-from html import escape
+"""Render substantive beach histories and a meaningful default result from the local capture."""
 import json
-from pathlib import Path
-import re
 import shutil
-import tempfile
-from urllib.parse import urlsplit
-
+from html import escape
+from pathlib import Path
+from urllib.parse import urlencode
+from xml.etree import ElementTree as ET
 from search_metadata import add_search_metadata
 
 ROOT = Path(__file__).resolve().parents[1]
-SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+BASE = "https://coolcode.ca/beachsheet/"
+DEFAULT = "toronto-marie-curtis-park-east-beach"
+COMMITMENTS = '<p data-coolcode-commitments class="commitments">No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></p>'
 
 
-def metadata(root=ROOT):
-    tool = json.loads((root / "tool.json").read_text(encoding="utf-8"))
-    required = {"id", "title", "description", "category", "tags", "icon", "url", "source", "hosting", "access", "data_info"}
-    if not isinstance(tool, dict) or set(tool) != required:
-        raise ValueError("tool.json has missing or unknown fields")
-    for key in required - {"tags", "data_info"}:
-        if not isinstance(tool[key], str) or not tool[key].strip():
-            raise ValueError(f"tool.json: {key} must be a nonempty string")
-    if not SLUG.fullmatch(tool["id"]) or tool["url"] != f'/{tool["id"]}/' or tool["hosting"] != "project":
-        raise ValueError("Use a lowercase tool ID, matching /id/ URL and project hosting")
-    if not isinstance(tool["tags"], list) or not all(isinstance(t, str) and t.strip() for t in tool["tags"]):
-        raise ValueError("tags must be an array of nonempty strings")
-    if tool["access"] != "browser":
-        raise ValueError("This starter produces an immediately usable browser tool; use access: browser")
-    info = tool["data_info"]
-    if (not isinstance(info, dict) or info.get("mode") not in ("snapshot", "live", "local", "reference", "mixed")
-            or not isinstance(info.get("detail"), str) or not info["detail"].strip()):
-        raise ValueError("Describe the tool's inputs for its homepage card in data_info")
-    guide = (root / "README.md").read_text(encoding="utf-8")
-    begin, end = "<!-- coolcode:guide -->", "<!-- /coolcode:guide -->"
-    if guide.count(begin) != 1 or guide.count(end) != 1 or not guide.partition(begin)[2].partition(end)[0].strip() or guide.index(begin) > guide.index(end):
-        raise ValueError("Include a practical README note between the coolcode:guide markers")
-    source = urlsplit(tool["source"])
-    if source.scheme != "https" or not source.hostname or source.username is not None or any(c.isspace() for c in tool["source"]) or "\\" in tool["source"]:
-        raise ValueError("source must be an HTTPS URL without credentials or whitespace")
-    return tool
+def e(value):
+    return escape(str(value), quote=True)
 
 
-def read_common_pages(root):
-    directory = root / "common-pages"
-    path = directory / "manifest.json"
-    if not path.exists():
-        return []
-    if directory.is_symlink() or path.is_symlink():
-        raise ValueError("Common-use definitions must not be symlinks")
-    entries = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(entries, list):
-        raise ValueError("Expected a list of common-use pages")
-    seen = set()
-    for entry in entries:
-        if not isinstance(entry, dict) or set(entry) != {"slug", "title", "description"}:
-            raise ValueError("Each common-use page needs a slug, title and description")
-        if not all(isinstance(v, str) and v.strip() for v in entry.values()):
-            raise ValueError("Empty or invalid common-use page field")
-        slug = entry["slug"]
-        if not SLUG.fullmatch(slug) or slug in seen:
-            raise ValueError("Common-use slugs must be safe, unique directory names")
-        seen.add(slug)
-    return entries
+def read(path):
+    return json.loads(path.read_text())
 
 
-def render_page(page, tool, asset_prefix):
-    page = page.replace("{{ASSET_PREFIX}}", asset_prefix)
-    for token, key in {"TITLE": "title", "DESCRIPTION": "description", "TOOL_ID": "id", "SOURCE_URL": "source"}.items():
-        placeholder = "{{" + token + "}}"
-        if placeholder not in page:
-            raise ValueError(f"Missing template placeholder: {placeholder}")
-        page = page.replace(placeholder, escape(tool[key], quote=True))
-    slug = tool["id"]
-    on_coolcode = (
-        slug != "coolcode-tool-template"
-        and tool["source"].rstrip("/") == f"https://github.com/jsdyer/{slug}"
-    )
-    site_markup = {
-        "{{COMMITMENTS}}": ('<p data-coolcode-commitments><small>No CoolCode account · No ads · '
-                            '<a href="/about/#our-commitments">How CoolCode works</a></small></p>'),
-        "{{VISIT_COUNTER}}": '<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>',
-        "{{ISSUE_LINK}}": f'<a href="https://coolcode.ca/report/?tool={slug}" referrerpolicy="no-referrer">Report an issue</a>',
-    }
-    for placeholder, markup in site_markup.items():
-        if placeholder not in page:
-            raise ValueError(f"Missing template placeholder: {placeholder}")
-        page = page.replace(placeholder, markup if on_coolcode else "")
-    if re.search(r"\{\{[A-Z_]+\}\}", page):
-        raise ValueError("Unresolved template placeholder in web/index.html")
-    return add_search_metadata(page, tool)
+def date_rows(rows, day):
+    return [r for r in rows if r[0] == day]
+
+
+def reading(row):
+    value, limit = row[4:]
+    if value is None:
+        return "No result recorded"
+    if value == "ND":
+        return f"ND (limit {limit})" if limit is not None else "ND"
+    return value
+
+
+def table(rows):
+    trs = []
+    for row in rows:
+        cells = [row[0], row[1], row[2], reading(row), row[3]]
+        trs.append("<tr>" + "".join(f"<td>{e(v)}</td>" for v in cells) + "</tr>")
+    return ('<div class="tablewrap"><table><thead><tr><th scope="col">Date</th><th scope="col">Station</th>'
+            '<th scope="col">Indicator</th><th scope="col">Result</th><th scope="col">Units</th></tr></thead>'
+            '<tbody id="samples">' + "".join(trs) + '</tbody></table></div>')
+
+
+def choices(options, current):
+    return "".join(f'<option value="{e(key)}"{" selected" if key == current else ""}>{e(label)}</option>'
+                   for key, label in options)
+
+
+def directory(index, profiles, prefix):
+    cards = []
+    for p in profiles:
+        b = index["beaches"][p["key"]]
+        cards.append(f'<li><a href="{prefix}{e(p["path"])}/">{e(b["name"])}</a>'
+                     f'<span>{e(b["city"])} · {b["first"][:4]}–{b["last"][:4]} · {b["count"]:,} samples</span></li>')
+    return '<ul class="cards">' + "".join(cards) + "</ul>"
+
+
+def authority(city, s):
+    return f'<a href="{e(s["advisory"])}">{e(city)} beach notices ↗</a>'
+
+
+def sources(index):
+    parts = []
+    for city,s in index["cities"].items():
+        parts.append(f'<li><a href="{e(s["source"])}">{e(s["publisher"])} — {e(s["dataset"])}</a>. '
+                     f'{s["count"]:,} sample records dated {s["first"]} through {s["last"]}. '
+                     f'<a href="{e(s["license"])}">Source licence</a>.</li>')
+    return ('<section><h2>Source and coverage</h2><ul>' + "".join(parts) + '</ul>'
+            '<p>CFU means colony-forming units per 100 millilitres. ND is the lab’s non-detect code. '
+            'A result such as &gt;500 is a lower bound. A blank is an unreported value. Multiple station records can share a day. '
+            'Halifax entries missing the beach name are grouped separately and keep their station labels.</p>'
+            f'<p>Source files checked {e(index["checked_at"][:10])}. Filters run in your browser using saved municipal records.</p></section>')
+
+
+def result_page(data, p, index):
+    key = p["key"]
+    b = index["beaches"][key]
+    s = index["cities"][b["city"]]
+    day = b["last_reported"] or b["last"]
+    season = read(data / key / (day[:4]+".json"))
+    sample = date_rows(season, day)
+    years = []
+    for year in b["years"]:
+        rows = read(data / key / (year + ".json"))
+        years.append(f'<li><a href="../../?{urlencode({"beach":key, "year":year,"date":"all"})}">{year}</a>'
+                     f'<span>{len(set(r[0] for r in rows)):,} sampling days · {sum(r[4] is not None for r in rows):,}'
+                     f' reported / {len(rows):,} records</span></li>')
+    related = '<p><a href="../">Browse other beach histories</a></p>'
+    if p.get("note"):
+        related += f'<p><a href="{e(p["note"])}">Field note: Reading Toronto beach samples</a></p>'
+    title = f'{b["name"]} water quality history in {b["city"]}'
+    desc = (f'{b["count"]:,} municipal sample records for {b["name"]}, dated {b["first"]} through {b["last"]}, '
+            f'across {b["sites"]} station labels. {b["reported"]:,} have a reported result.')
+    body = (f'<p class="breadcrumb"><a href="../">Beach histories</a> / {e(b["city"])}</p><h1>{e(title)}</h1><p class="lead">{e(desc)}</p>'
+            f'<p>Indicators in the archive: {e(", ".join(b["indicators"]))}. {b["count"]-b["reported"]:,} rows have no recorded result.</p>'
+            f'<aside><strong>For swimming today</strong>{authority(b["city"], s)}</aside>'
+            f'<section><h2>Station readings on {day}</h2><p>Most recent sample date with a reported value in this beach archive. '
+            'Each row is a station measurement on that date.</p>' + table(sample) +
+            f'<p><a class="action" href="../../?{urlencode({"beach":key,"year":day[:4],"date":day})}">'
+            'Explore this beach by date →</a></p></section>'
+            '<section><h2>Sampling seasons</h2><ul class="seasons">' + "".join(years) + '</ul></section>'
+            f'<section><h2>Reading the archive</h2><p>CFU/100 mL means colony-forming units in 100 millilitres of water. '
+            f'The municipal water samples describe the day and station where water was collected. Check official notices for current conditions.</p>'
+            f'<p>Data from <a href="{e(s["source"])}">{e(s["publisher"])} — {e(s["dataset"])}</a> · '
+            f'<a href="{e(s["license"])}">Licence</a>. Source checked {index["checked_at"][:10]}.</p>{related}</section>')
+    return title, desc, body
+
+
+def home(index, profiles, data):
+    b = index["beaches"][DEFAULT]
+    day = b["last_reported"]
+    rows = read(data / DEFAULT / (day[:4] + ".json"))
+    dates = sorted({r[0] for r in rows}, reverse=True)
+    sample = date_rows(rows, day)
+    controls = [
+        ("city","Municipality",[(k,k) for k in index["cities"]],b["city"]),
+        ("beach","Beach",[(k,s["name"]) for k,s in index["beaches"].items() if s["city"] == b["city"]],DEFAULT),
+        ("year","Season",[(y,y) for y in b["years"]],day[:4]),
+        ("date","Sample date",[("all","All dates")]+[(d,d) for d in dates],day),
+        ("station","Station",[("all","All stations")]+[(s,s) for s in sorted({r[1] for r in rows})],"all")]
+    fields = "".join(f'<label for="{k}">{label}<select id="{k}">{choices(options,val)}</select></label>' for k,label,options,val in controls)
+    return ('<div class="intro"><h1>Beach water quality history</h1><p class="lead">Find the bacteria reading at a '
+            'particular beach, on a particular day. Compare sampling stations in Toronto and Halifax.</p>'+COMMITMENTS+'</div>'
+            '<aside><strong>For swimming today</strong>'+"".join(authority(k,s) for k,s in index["cities"].items())+'</aside>'
+            '<section class="explorer"><h2>Look up a sample</h2><div class="filters">'+fields+'</div>'
+            '<noscript><p>Enable JavaScript to change the filters, or follow the beach histories below.</p></noscript>'
+            f'<h3 id="place">{e(b["name"])}</h3><p id="summary" role="status">{len(sample)} sample records · {day}</p>'
+            +table(sample)+'<div class="actions"><button id="prev" hidden>Previous 40</button><button id="next" hidden>Next 40</button>'
+            '<a id="permalink" href="?beach='+DEFAULT+'&amp;date='+day+'">Link to these samples</a></div></section>'
+            '<section><h2>Beach histories</h2>'+directory(index,profiles,"results/")+'</section>'+sources(index)
+            +'<script type="module" src="app.mjs"></script>')
 
 
 def build(root=ROOT):
-    tool = metadata(root)
-    output = root / "dist"
-    if output.is_symlink():
-        raise ValueError("dist must not be a symlink")
-    web = root / "web"
-    if web.is_symlink() or any(p.is_symlink() for p in web.rglob("*")):
-        raise ValueError("web/ must not contain symlinks")
-    with tempfile.TemporaryDirectory(prefix="coolcode-tool-") as temporary:
-        stage = Path(temporary) / "site"
-        shutil.copytree(web, stage)
-        index = stage / "index.html"
-        page = index.read_text(encoding="utf-8")
-        common = read_common_pages(root)
-        links = ' · '.join(f'<a href="./{entry["slug"]}/">{escape(entry["title"])}</a>' for entry in common)
-        marker = "<!-- common-use-links -->"
-        if common and marker not in page:
-            raise ValueError("Add the common-use-links marker to the main page")
-        page = page.replace(marker, f'<nav aria-label="Common uses">{links}</nav>' if common else "")
-        index.write_text(render_page(page, tool, "./"), encoding="utf-8")
-        for entry in common:
-            directory = stage / entry["slug"]
-            if directory.exists():
-                raise ValueError(f"Common-use route collides with web content: {entry['slug']}")
-            directory.mkdir()
-            definition = root / "common-pages" / (entry["slug"] + ".html")
-            if definition.is_symlink():
-                raise ValueError("Common-use HTML must not be a symlink")
-            preset = dict(tool, title=entry["title"], description=entry["description"],
-                          url=f'{tool["url"]}{entry["slug"]}/')
-            body = render_page(definition.read_text(encoding="utf-8"), preset, "../")
-            (directory / "index.html").write_text(body, encoding="utf-8")
-        (stage / ".nojekyll").touch()
-        if output.exists():
-            shutil.rmtree(output)
-        shutil.copytree(stage, output)
-    print(f'Built dist/ for {tool["id"]}')
+    tool = read(root / "tool.json")
+    profiles = read(root / "profiles.json")
+    data = root / "web/data"
+    index = read(data / "index.json")
+    template = (root / "web/index.html").read_text()
+    dest = root / "dist"
+    if dest.exists():
+        shutil.rmtree(dest)
+    shutil.copytree(root / "web", dest)
+    pages = {}
+
+    def render(path,title,description,body):
+        canon = BASE + path
+        up = "../" * len([part for part in path.split("/") if part]) or "./"
+        meta = "" if not path else (f'<link rel="canonical" href="{e(canon)}"><meta property="og:url" content="{e(canon)}">'
+                                    f'<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}">')
+        page = template.replace("[[title]]",e(title)).replace("[[description]]",e(description)).replace("[[root]]",up).replace("[[metadata]]",meta).replace("[[body]]",body)
+        if not path:
+            datasets = [{"@type":"Dataset","@id":s["source"],"url":s["source"],"name":s["dataset"],
+                         "description":f'Municipal beach water sampling data in {city}.',
+                         "license":s["license"],"creator":{"@type":"Organization","name":s["publisher"]},
+                         "temporalCoverage":s["first"]+"/"+s["last"]} for city,s in index["cities"].items()]
+            page = add_search_metadata(page,tool,category="ReferenceApplication",datasets=datasets)
+        target = dest / path / "index.html"
+        target.parent.mkdir(parents=True,exist_ok=True)
+        target.write_text(page)
+        pages[path] = canon
+
+    render("", "Toronto and Halifax beach water quality sample history",tool["description"],home(index,profiles,data))
+    render("results/","Toronto and Halifax beach sampling histories","Browse historical station readings and compare municipal sampling seasons.",
+           '<h1>Beach sampling histories</h1><p class="lead">Choose a beach to see its stations, the years sampled and the last recorded measurements.</p>'+directory(index,profiles,"./"))
+    for p in profiles:
+        render("results/"+p["path"]+"/", *result_page(data,p,index))
+    sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    for canonical in pages.values():
+        ET.SubElement(ET.SubElement(sitemap,"url"),"loc").text = canonical
+    ET.ElementTree(sitemap).write(dest / "sitemap.xml", encoding="utf-8", xml_declaration=True)
+    (dest / ".nojekyll").touch()
+    print(f"Built {len(pages)} pages for {index['count']:,} municipal sample records.")
 
 
 if __name__ == "__main__":
-    try:
-        build()
-    except (OSError, ValueError) as exc:
-        raise SystemExit(f"Build failed: {exc}")
+    build()

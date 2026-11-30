@@ -1,16 +1,60 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "beachsheet",
+  "title": "Beach Sheet",
+  "description": "Look up historical beach water samples by beach, date and sampling station in Toronto and Halifax.",
+  "category": "places",
+  "tags": [
+    "beach water quality",
+    "Toronto beaches",
+    "Halifax beaches",
+    "E. coli",
+    "enterococci"
+  ],
+  "icon": "map-pin",
+  "url": "/beachsheet/",
+  "source": "https://github.com/jsdyer/beachsheet",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
-  }
+    "mode": "snapshot",
+    "detail": "City of Toronto and Halifax Regional Municipality beach sampling records, with reporting dates, units and station identifiers.",
+    "cadence": "Weekly",
+    "probes": [
+      {
+        "label": "Municipal records checked",
+        "url": "https://coolcode.ca/beachsheet/data/status.json",
+        "path": [
+          "checked_at"
+        ],
+        "count_at": {
+          "path": [
+            "count"
+          ],
+          "unit": "sample records"
+        }
+      }
+    ]
+  },
+  "result_directory": {
+    "path": "results/",
+    "title": "Beach water quality histories"
+  },
+  "use_cases": [
+    {
+      "title": "Marie Curtis Park East Beach water quality history",
+      "path": "results/marie-curtis-park-east-beach-water-quality/"
+    },
+    {
+      "title": "Chocolate Lake Beach water quality history",
+      "path": "results/chocolate-lake-beach-water-quality/"
+    },
+    {
+      "title": "Kew Balmy Beach water quality history",
+      "path": "results/kew-balmy-beach-water-quality/"
+    },
+    {
+      "title": "Kinap Beach water quality history",
+      "path": "results/kinap-beach-water-quality/"
+    }
+  ]
 }

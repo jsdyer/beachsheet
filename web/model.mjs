@@ -1,7 +1,17 @@
-// Keep transformations separate from the DOM so they can be tested directly.
-export function cleanLines(text) {
-  if (typeof text !== 'string') throw new TypeError('Expected text');
-  const lines = text.split(/\r\n|\r|\n/).map(line => line.trim()).filter(Boolean);
-  const unique = [...new Set(lines)];
-  return { text: unique.join('\n'), count: unique.length, removed: lines.length - unique.length };
+export function dayFor(rows, requested) {
+  const dates = [...new Set(rows.map(row => row[0]))].sort().reverse();
+  if (requested === 'all' || dates.includes(requested)) return requested;
+  return [...rows].reverse().find(row => row[4] !== null)?.[0] ?? dates[0] ?? 'all';
+}
+
+export function matchRows(rows, day, station) {
+  return rows.filter(row => (day === 'all' || row[0] === day)
+    && (station === 'all' || row[1] === station))
+    .sort((a, b) => b[0].localeCompare(a[0]) || a[1].localeCompare(b[1]));
+}
+
+export function displayValue(row) {
+  if (row[4] === null) return 'No result recorded';
+  if (row[4] === 'ND' && row[5] !== null) return `ND (limit ${row[5]})`;
+  return row[4];
 }
