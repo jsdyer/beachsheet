@@ -48,6 +48,9 @@ def main():
                 expect(page.locator("h1")).to_contain_text("Kinap Beach")
                 expect(page.locator("table")).to_contain_text("Enterococci")
                 assert not errors,errors
+                page.goto(url+"results/kitsilano-beach-water-quality/")
+                assert page.locator('details[open] tbody tr').count() > 0
+                assert page.get_by_role('link',name='Check Vancouver Coastal Health for current beach notices').count() == 1
                 browser.close()
         finally:
             server.shutdown()

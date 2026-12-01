@@ -87,6 +87,7 @@ def collect(raw, dest, checked):
 
 
 def main():
+    from metro import collect_metro
     with ThreadPoolExecutor(2) as pool:
         t, h = pool.submit(toronto), pool.submit(halifax)
         raw = {"Toronto": t.result(), "Halifax": h.result()}
@@ -95,6 +96,7 @@ def main():
     with tempfile.TemporaryDirectory(dir=ROOT / "web") as work:
         tmp = Path(work) / "data"
         new = collect(raw, tmp, datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+        collect_metro(tmp,new["checked_at"])
         if previous:
             for city, s in previous["cities"].items():
                 n = new["cities"][city]

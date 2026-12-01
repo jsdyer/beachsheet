@@ -23,7 +23,7 @@ class ArchiveTests(unittest.TestCase):
     def test_sitemap_html_canonicals_and_source_coverage(self):
         build()
         urls=[u.text for u in ET.parse(ROOT/"dist/sitemap.xml").iter() if u.tag.endswith("}loc")]
-        self.assertEqual(len(set(urls)),len(json.loads((ROOT/"profiles.json").read_text()))+2)
+        self.assertEqual(len(set(urls)),len(json.loads((ROOT/"profiles.json").read_text()))+len(json.loads((ROOT/"metro-sites.json").read_text()))+2)
         for url in urls:
             page=(ROOT/"dist"/url.split("/beachsheet/")[1]/"index.html").read_text()
             self.assertIn('href="'+url+'"',page)

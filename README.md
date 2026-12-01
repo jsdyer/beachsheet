@@ -4,6 +4,7 @@ Look up historical bacterial indicator measurements at beaches in Toronto and Ha
 
 <!-- coolcode:guide -->
 Choose a beach and season to see the original sampling dates and station labels. “All dates” shows every row from that season. A beach may have multiple station results on the same day. Toronto measures E. coli. Halifax records E. coli and enterococci in separate sample rows. CFU/100 mL means colony-forming units per 100 millilitres. An empty measurement stays blank, ND retains the source’s non-detect code and reporting limit where available, and a value such as >500 remains a lower bound. Halifax stations with no recorded beach name remain searchable in their own group. Each municipality has its own coverage dates. Check the linked municipality for current swimming notices.
+Metro Vancouver beach histories list dated 30-day E. coli geometric means, with a link to current Vancouver Coastal Health notices.
 <!-- /coolcode:guide -->
 
 ## Sources
@@ -33,3 +34,7 @@ Open http://localhost:8000. Run `node --test tests/*.test.mjs`, `python3 -m unit
 3. Run `python3 scripts/refresh.py` to update the committed capture. Both sources must return complete, validated inventories before the collector swaps the old files. Unexpected coverage shrinkage stops publication for review. The archive retains available prior seasons. Quarterly or yearly gaps in an authority’s history remain visible.
 4. Rebuild, rerun tests, commit the reviewed capture and push to main with the repository owner's GitHub noreply identity. Pages deploys the tested output. In the hub, sync the guide and tool manifest, link the results and field note, regenerate discovery metadata and keep the independent freshness monitor pointed at `data/status.json`.
 5. The `refresh.yml` Action runs Tuesdays at 07:23 UTC and can be dispatched manually. It publishes only after a successful collection, tests and offline build. `schedule-guard.yml` covers this collector. `data/status.json` reports the successful source check time, row counts and last sampling date in each inventory. A source check can be recent while the municipal records describe earlier seasons.
+
+### Vancouver beach histories
+
+The weekly refresh joins each configured Metro Vancouver beach area in `metro-sites.json` to its exact `LIMS.GMEAN30.*.ECOLI` series. Each published observation is a dated, overlapping 30-day mean in MPN/100 mL. These results appear in their own history pages. To add another beach, verify its data tag and health authority in the Beach Site Area layer, add its name, tag and unique URL slug, run `python3 scripts/metro.py`, then `python3 scripts/build.py`.

@@ -1,14 +1,15 @@
 {
   "id": "beachsheet",
   "title": "Beach Sheet",
-  "description": "Look up historical beach water samples by beach, date and sampling station in Toronto and Halifax.",
+  "description": "Look up historical beach water samples in Toronto and Halifax and 30-day E. coli means at Vancouver beaches.",
   "category": "places",
   "tags": [
     "beach water quality",
     "Toronto beaches",
     "Halifax beaches",
     "E. coli",
-    "enterococci"
+    "enterococci",
+    "Vancouver beaches"
   ],
   "icon": "map-pin",
   "url": "/beachsheet/",
@@ -17,7 +18,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "City of Toronto and Halifax Regional Municipality beach sampling records, with reporting dates, units and station identifiers.",
+    "detail": "City of Toronto and Halifax Regional Municipality beach sampling records, with reporting dates, units and station identifiers. Metro Vancouver supplies separate 30-day E. coli geometric means.",
     "cadence": "Weekly",
     "probes": [
       {
@@ -55,6 +56,10 @@
     {
       "title": "Kinap Beach water quality history",
       "path": "results/kinap-beach-water-quality/"
+    },
+    {
+      "title": "Kitsilano Beach 30-day E. coli history",
+      "path": "results/kitsilano-beach-water-quality/"
     }
   ]
 }

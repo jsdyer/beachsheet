@@ -109,7 +109,7 @@ def result_page(data, p, index):
     return title, desc, body
 
 
-def home(index, profiles, data):
+def home(index, profiles, data, coastal_links):
     b = index["beaches"][DEFAULT]
     day = b["last_reported"]
     rows = read(data / DEFAULT / (day[:4] + ".json"))
@@ -130,11 +130,12 @@ def home(index, profiles, data):
             f'<h3 id="place">{e(b["name"])}</h3><p id="summary" role="status">{len(sample)} sample records · {day}</p>'
             +table(sample)+'<div class="actions"><button id="prev" hidden>Previous 40</button><button id="next" hidden>Next 40</button>'
             '<a id="permalink" href="?beach='+DEFAULT+'&amp;date='+day+'">Link to these samples</a></div></section>'
-            '<section><h2>Beach histories</h2>'+directory(index,profiles,"results/")+'</section>'+sources(index)
+            +coastal_links+'<section><h2>Beach histories</h2>'+directory(index,profiles,"results/")+'</section>'+sources(index)
             +'<script type="module" src="app.mjs"></script>')
 
 
 def build(root=ROOT):
+    import metro
     tool = read(root / "tool.json")
     profiles = read(root / "profiles.json")
     data = root / "web/data"
@@ -163,11 +164,18 @@ def build(root=ROOT):
         target.write_text(page)
         pages[path] = canon
 
-    render("", "Toronto and Halifax beach water quality sample history",tool["description"],home(index,profiles,data))
-    render("results/","Toronto and Halifax beach sampling histories","Browse historical station readings and compare municipal sampling seasons.",
-           '<h1>Beach sampling histories</h1><p class="lead">Choose a beach to see its stations, the years sampled and the last recorded measurements.</p>'+directory(index,profiles,"./"))
+    coastal = read(data / "metro-vancouver.json")
+    def coastal_section(prefix):
+        return '<section><h2>Vancouver beach water quality history</h2><p>Browse Metro Vancouver’s 30-day E. coli geometric means by calculation date. <a href="'+metro.ADVISORIES+'">Current Vancouver Coastal Health beach notices</a>.</p>'+metro.listings(coastal,prefix)+'</section>'
+
+    render("", "Beach water quality history in Vancouver, Toronto and Halifax", tool["description"],
+           home(index,profiles,data,coastal_section("results/")))
+    render("results/","Vancouver, Toronto and Halifax beach water histories","Browse historical station readings and compare municipal sampling seasons.",
+           '<h1>Beach sampling histories</h1><p class="lead">Choose a beach to see its stations, the years sampled and the last recorded measurements.</p>'+directory(index,profiles,"./")+coastal_section("./"))
     for p in profiles:
         render("results/"+p["path"]+"/", *result_page(data,p,index))
+    for site in coastal["sites"]:
+        render("results/"+site["slug"]+"/", *metro.result(site,coastal["checked"]))
     sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     for canonical in pages.values():
         ET.SubElement(ET.SubElement(sitemap,"url"),"loc").text = canonical
