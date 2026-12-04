@@ -20,3 +20,5 @@ button:disabled{opacity:.5;cursor:default}.panel{--name:9rem;--value:6rem;--gap:
 summary{cursor:pointer;padding:.4rem 0}#scale,#browse{scroll-margin-top:.75rem}
 @media(max-width:620px){.panel{--name:4.6rem;--value:3.7rem;--gap:.45rem;padding:.7rem}.station{font-size:.78rem}.reading small{font-size:.73rem}.axis{font-size:.72rem}.examples a,.browse button{font-size:.86rem}.panel .unit{font-size:.9rem}.panel p{font-size:.9rem}.panel .stamp{font-size:.78rem}}
 @media(max-width:460px){.axis>span{visibility:hidden}}
+details table{border-collapse:collapse;width:100%;max-width:32rem;font-variant-numeric:tabular-nums}
+details th{white-space:normal}details td:last-child,details th:last-child{text-align:right}

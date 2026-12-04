@@ -53,6 +53,7 @@ def main():
                 assert page.get_by_role('link',name='Check Vancouver Coastal Health for current beach notices').count() == 1
                 expect(page.locator(".verdict")).to_contain_text("reference line of 200")
                 page.set_viewport_size({"width":320,"height":850})
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 page.goto(url+"?beach=halifax-campbell-point-beach&year=2024&date=2024-07-25#scale")
                 expect(page.locator(".verdict")).to_have_text("0 of 5 exact readings above 235.")
                 expect(page.locator(".value").first).to_contain_text("54")
