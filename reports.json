@@ -1,0 +1,13 @@
+{
+  "limits": {"E. coli":235, "Enterococci":70},
+  "examples": [
+    ["halifax-campbell-point-beach","2024-07-25","What do 54 and 42 mean?"],
+    ["toronto-marie-curtis-park-east-beach","2026-09-07","Toronto · both sides of the line"],
+    ["halifax-kinap-beach","2024-08-28","Kinap · a different bacterium"]
+  ],
+  "new_brunswick": [
+    {"name":"Parlee Beach","id":5882,"indicator":"Enterococcus","days":[["2026-09-18","<10","<10","<10","<10","10"],["2026-09-19","<10","10","<10","<10","31"]]},
+    {"name":"Murray Beach","id":5883,"indicator":"Enterococcus","days":[["2026-08-30","<10","10","41","<10","<10"],["2026-09-01","10","63","<10","10","20"],["2026-09-03","10","<10","<10","<10","<10"]]},
+    {"name":"Mactaquac Main Beach","id":6069,"indicator":"E. coli","days":[["2026-09-14","3.1","3","4.1","5.2","4.1"],["2026-09-17","4.1","5.2","6.3","5.2","3.1"]]}
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "id": "beachsheet",
   "title": "Beach Sheet",
-  "description": "Look up historical beach water samples in Toronto and Halifax and 30-day E. coli means at Vancouver beaches.",
+  "description": "Compare beach bacteria counts with single-sample references in Toronto and Halifax, explore Vancouver’s rolling means and find provincial reports.",
   "category": "places",
   "tags": [
     "beach water quality",
@@ -9,7 +9,11 @@
     "Halifax beaches",
     "E. coli",
     "enterococci",
-    "Vancouver beaches"
+    "Vancouver beaches",
+    "beach samples",
+    "New Brunswick beaches",
+    "Manitoba beaches",
+    "swimming advisories"
   ],
   "icon": "map-pin",
   "url": "/beachsheet/",
@@ -18,7 +22,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "City of Toronto and Halifax Regional Municipality beach sampling records, with reporting dates, units and station identifiers. Metro Vancouver supplies separate 30-day E. coli geometric means.",
+    "detail": "Toronto and Halifax station samples and Metro Vancouver 30-day E. coli means are checked weekly. New Brunswick and Manitoba examples are dated excerpts.",
     "cadence": "Weekly",
     "probes": [
       {
@@ -41,6 +45,18 @@
     "title": "Beach water quality histories"
   },
   "use_cases": [
+    {
+      "title": "What does an E. coli reading of 54 mean?",
+      "path": "results/reading-beach-samples/"
+    },
+    {
+      "title": "Canadian beach reports by province",
+      "path": "results/beach-reports-by-province/"
+    },
+    {
+      "title": "Campbell Point Beach water quality history",
+      "path": "results/campbell-point-beach-water-quality/"
+    },
     {
       "title": "Marie Curtis Park East Beach water quality history",
       "path": "results/marie-curtis-park-east-beach-water-quality/"

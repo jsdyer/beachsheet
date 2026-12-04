@@ -1,6 +1,7 @@
 """Render substantive beach histories and a meaningful default result from the local capture."""
 import json
 import shutil
+import guides
 from html import escape
 from pathlib import Path
 from urllib.parse import urlencode
@@ -98,7 +99,8 @@ def result_page(data, p, index):
             f'<p>Indicators in the archive: {e(", ".join(b["indicators"]))}. {b["count"]-b["reported"]:,} rows have no recorded result.</p>'
             f'<aside><strong>For swimming today</strong>{authority(b["city"], s)}</aside>'
             f'<section><h2>Station readings on {day}</h2><p>Most recent sample date with a reported value in this beach archive. '
-            'Each row is a station measurement on that date.</p>' + table(sample) +
+            'Each row is a station measurement on that date.</p>' + guides.saved(sample,b['name'],day) +
+            f'<p><a href="../{guides.READ}">How to read the scale</a> · <a href="{guides.HEALTH}">Health Canada references</a>. Local decisions and earlier years may use other criteria.</p>' + table(sample) +
             f'<p><a class="action" href="../../?{urlencode({"beach":key,"year":day[:4],"date":day})}">'
             'Explore this beach by date →</a></p></section>'
             '<section><h2>Sampling seasons</h2><ul class="seasons">' + "".join(years) + '</ul></section>'
@@ -109,7 +111,7 @@ def result_page(data, p, index):
     return title, desc, body
 
 
-def home(index, profiles, data, coastal_links):
+def home(index, profiles, data, coastal_links, coastal):
     b = index["beaches"][DEFAULT]
     day = b["last_reported"]
     rows = read(data / DEFAULT / (day[:4] + ".json"))
@@ -122,14 +124,23 @@ def home(index, profiles, data, coastal_links):
         ("date","Sample date",[("all","All dates")]+[(d,d) for d in dates],day),
         ("station","Station",[("all","All stations")]+[(s,s) for s in sorted({r[1] for r in rows})],"all")]
     fields = "".join(f'<label for="{k}">{label}<select id="{k}">{choices(options,val)}</select></label>' for k,label,options,val in controls)
-    return ('<div class="intro"><h1>Beach water quality history</h1><p class="lead">Find the bacteria reading at a '
-            'particular beach, on a particular day. Compare sampling stations in Toronto and Halifax.</p>'+COMMITMENTS+'</div>'
-            '<aside><strong>For swimming today</strong>'+"".join(authority(k,s) for k,s in index["cities"].items())+'</aside>'
-            '<section class="explorer"><h2>Look up a sample</h2><div class="filters">'+fields+'</div>'
-            '<noscript><p>Enable JavaScript to change the filters, or follow the beach histories below.</p></noscript>'
+    return ('<div class="intro"><h1>Beach water quality history</h1><p class="lead">Compare bacteria counts at different points along a beach. '
+            'Lower counts generally mean less evidence of fecal contamination. Check local notices and signs before swimming.</p>'+COMMITMENTS+'</div>'
+            '<h2>Latest readings in each archive</h2>'+guides.coverage(index,coastal,'results/')+
+            f'<p><a href="results/{guides.PLACES}">Find newer notices and reports in other provinces →</a></p>'
+            '<section class="explorer"><h2>Compare individual samples</h2>'+guides.examples()+
+            f'<p><a href="results/{guides.READ}">How to read a beach test</a> · <a href="#coast">Vancouver 30-day averages</a></p>'
+            '<div class="filters">'+fields+'</div>'
+            '<noscript><p>This page shows the Toronto example without JavaScript. Enable it for other selections or open a saved beach history below.</p></noscript>'
             f'<h3 id="place">{e(b["name"])}</h3><p id="summary" role="status">{len(sample)} sample records · {day}</p>'
-            +table(sample)+'<div class="actions"><button id="prev" hidden>Previous 40</button><button id="next" hidden>Next 40</button>'
-            '<a id="permalink" href="?beach='+DEFAULT+'&amp;date='+day+'">Link to these samples</a></div></section>'
+            '<div class="actions"><button id="prev" hidden>Previous 40</button><button id="next" hidden>Next 40</button>'
+            '<a id="permalink" hidden href="?beach='+DEFAULT+'&amp;date='+day+'">Link to these samples</a></div>'
+            '<div class="browse" id="browse" hidden><button id="earlier">← Earlier date</button><button id="later">Later date →</button><button id="peak"></button></div>'
+            f'<div id="scale" data-limits="{guides.LIMITS}"></div>'
+            f'<div id="interpret"><p id="guide">The fixed national reference gives context for individual stations. Local criteria can differ.</p>'
+            f'<p><a href="{guides.HEALTH}">Health Canada references</a> · <a id="station-source" href="{e(index["cities"][b["city"]]["source"])}">Station data</a> · '
+            f'<a id="current" href="{e(index["cities"][b["city"]]["advisory"])}">Toronto notices</a></p></div>'
+            '<h3>Original sample records</h3>'+table(sample)+'</section>'
             +coastal_links+'<section><h2>Beach histories</h2>'+directory(index,profiles,"results/")+'</section>'+sources(index)
             +'<script type="module" src="app.mjs"></script>')
 
@@ -166,12 +177,15 @@ def build(root=ROOT):
 
     coastal = read(data / "metro-vancouver.json")
     def coastal_section(prefix):
-        return '<section><h2>Vancouver beach water quality history</h2><p>Browse Metro Vancouver’s 30-day E. coli geometric means by calculation date. <a href="'+metro.ADVISORIES+'">Current Vancouver Coastal Health beach notices</a>.</p>'+metro.listings(coastal,prefix)+'</section>'
+        return '<section id="coast"><h2>Vancouver beach water quality history</h2><p>Browse Metro Vancouver’s 30-day E. coli geometric means by calculation date. <a href="'+metro.ADVISORIES+'">Current Vancouver Coastal Health beach notices</a>.</p>'+metro.listings(coastal,prefix)+'</section>'
 
     render("", "Beach water quality history in Vancouver, Toronto and Halifax", tool["description"],
-           home(index,profiles,data,coastal_section("results/")))
+           home(index,profiles,data,coastal_section("results/"),coastal))
+    render("results/"+guides.READ,*guides.reading_guide(index,data))
+    render("results/"+guides.PLACES,*guides.provincial_guide(index,coastal))
     render("results/","Vancouver, Toronto and Halifax beach water histories","Browse historical station readings and compare municipal sampling seasons.",
-           '<h1>Beach sampling histories</h1><p class="lead">Choose a beach to see its stations, the years sampled and the last recorded measurements.</p>'+directory(index,profiles,"./")+coastal_section("./"))
+           '<h1>Beach sampling histories</h1><p class="lead">Choose a beach to see its stations, the years sampled and the last recorded measurements.</p>'
+           f'<p><a href="{guides.READ}">What do 54 and 42 mean?</a> · <a href="{guides.PLACES}">Reports by province</a></p>'+directory(index,profiles,"./")+coastal_section("./"))
     for p in profiles:
         render("results/"+p["path"]+"/", *result_page(data,p,index))
     for site in coastal["sites"]:

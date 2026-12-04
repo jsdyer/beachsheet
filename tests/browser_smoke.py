@@ -51,6 +51,32 @@ def main():
                 page.goto(url+"results/kitsilano-beach-water-quality/")
                 assert page.locator('details[open] tbody tr').count() > 0
                 assert page.get_by_role('link',name='Check Vancouver Coastal Health for current beach notices').count() == 1
+                expect(page.locator(".verdict")).to_contain_text("reference line of 200")
+                page.set_viewport_size({"width":320,"height":850})
+                page.goto(url+"?beach=halifax-campbell-point-beach&year=2024&date=2024-07-25#scale")
+                expect(page.locator(".verdict")).to_have_text("0 of 5 exact readings above 235.")
+                expect(page.locator(".value").first).to_contain_text("54")
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                page.click("#earlier")
+                assert page.input_value("#date") < "2024-07-25"
+                page.click("#later")
+                expect(page.locator("#date")).to_have_value("2024-07-25")
+                page.click("#peak")
+                expect(page.locator("#scale")).to_contain_text("150")
+                page.select_option("#date","2024-07-25")
+                page.select_option("#station","CAMPBELL A")
+                expect(page.locator(".reading")).to_have_count(1)
+                page.goto(url+"?beach=toronto-marie-curtis-park-east-beach&year=2026&date=2026-09-16")
+                expect(page.locator(".verdict")).to_contain_text("No exact readings")
+                expect(page.locator(".bar")).to_have_count(0)
+                page.select_option("#date","2026-09-07")
+                expect(page.locator(".high")).to_have_count(3)
+                page.goto(url+"results/reading-beach-samples/")
+                expect(page.locator(".reading")).to_have_count(5)
+                page.goto(url+"results/beach-reports-by-province/")
+                expect(page.locator("article")).to_contain_text("Mactaquac")
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                assert not errors,errors
                 browser.close()
         finally:
             server.shutdown()

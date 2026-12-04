@@ -82,8 +82,20 @@ def result(site, checked):
     rows = site['rows']
     title = name+' 30-day E. coli water quality history'
     description = f'Metro Vancouver reported {len(rows):,} dated geometric means for {name} from {rows[0][0]} to {rows[-1][0]}.'
+    # Historical VCH geometric-mean reference, separate from individual stations.
+    ref = 200
+    value = rows[-1][1]
+    end = max(250, value*1.1)
+    position = 'above' if value > ref else 'at' if value == ref else 'below'
     body = (f'<h1>{title}</h1><p class="lead">{description}</p><aside><a href="{ADVISORIES}">Check Vancouver Coastal Health for current beach notices</a>.</aside>'
             f'<section><h2>Latest published mean</h2><p><strong>{rows[-1][1]:,.1f} {UNITS}</strong> on {rows[-1][0]}. Metro Vancouver combines samples over the preceding 30 days. Each date below is a calculation date. Consecutive dates may use some of the same samples.</p>'
+            f'<figure class="panel" style="--line-at:{100*ref/end}%"><figcaption>{name} · {rows[-1][0]}</figcaption>'
+            f'<p>30-day E. coli mean · {UNITS}</p><div class="reading"><span class="station">From zero</span>'
+            f'<span class="track" aria-hidden="true"><span class="bar{" high" if value>ref else ""}" style="width:{100*value/end}%"></span></span>'
+            f'<strong class="value">{value:,.1f}</strong></div><p class="verdict">This mean was {position} the reference line of {ref}.</p>'
+            f'<p>The line uses the <a href="https://www.vch.ca/en/media/7206">Vancouver Coastal Health geometric mean reference (PDF)</a> '
+            'for historical context. Check local notices for current conditions.</p></figure>'
+            '<p><a href="../reading-beach-samples/">How does this differ from a single sample?</a></p>'
             f'<p>MPN means most probable number. Compare dates within this beach series. Toronto and Halifax publish individual measurements with their own units.</p></section>'
             f'<section><h2>Results by year</h2><p>Open a year to see every published value. An absent date has no reported result in this series.</p>')
     for year in sorted({d[:4] for d,v in rows},reverse=True):

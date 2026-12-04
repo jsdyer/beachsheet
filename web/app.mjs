@@ -1,4 +1,5 @@
-import {dayFor, matchRows, displayValue} from './model.mjs';
+import {chart} from './scale.mjs';
+import {dayFor, matchRows, displayValue, seasonPeak} from './model.mjs';
 
 const get = id => document.getElementById(id);
 const all = 'all';
@@ -27,6 +28,23 @@ function render() {
   const day = get('date').value, station = get('station').value;
   const result = matchRows(rows, day, station);
   const visible = result.slice(offset, offset + size);
+  const key = get('beach').value;
+  const limits = JSON.parse(get('scale').dataset.limits);
+  chart(get('scale'),visible,index.beaches[key].name,day,limits);
+  const selected = matchRows(rows,all,station);
+  const days = [...new Set(selected.map(r=>r[0]))];
+  const i = days.indexOf(day);
+  for (const [id,next] of [['earlier',days[i+1]],['later',days[i-1]]]) {
+    get(id).disabled = i === -1 || !next;
+    get(id).onclick = () => selectDay(next);
+  }
+  const peak = seasonPeak(selected,limits);
+  get('peak').hidden = !peak;
+  if (peak) {
+    get('peak').textContent = 'Highest exact '+peak.row[2]+' this season · '+peak.value.toLocaleString('en-CA');
+    get('peak').onclick = () => selectDay(peak.row[0]);
+  }
+  get('guide').textContent = cityNote(index.beaches[key].city);
   const tbody = get('samples');
   tbody.replaceChildren(...visible.map(row => {
     const tr = document.createElement('tr');
@@ -44,7 +62,22 @@ function render() {
   get('next').hidden = offset + size >= n;
   const qs = new URLSearchParams({beach:get('beach').value,year:get('year').value,date:day});
   if (station !== all) qs.set('station',station);
-  get('permalink').href = '?' + qs.toString();
+  get('permalink').href = '?' + qs.toString() + '#scale';
+  get('browse').hidden = get('interpret').hidden = false;
+  get('station-source').href = index.cities[index.beaches[key].city].source;
+  get('current').href = index.cities[index.beaches[key].city].advisory;
+  get('current').textContent = index.beaches[key].city+' notices';
+}
+
+function cityNote(city) {
+  return city === 'Halifax' ? 'Halifax adopted the updated guidance in 2024. It also checks a five-sample geometric mean. Earlier years use the same scale here for context.'
+    : 'The national reference gives context for each station. Toronto Public Health considers the beach as a whole and may use different criteria.';
+}
+
+function selectDay(day) {
+  get('date').value = day;
+  offset = 0;
+  render();
 }
 
 async function load(from, preset = {}) {
@@ -61,6 +94,8 @@ async function load(from, preset = {}) {
   const year = get('year').value;
   get('place').textContent = beach.name;
   get('summary').textContent = 'Loading samples…';
+  get('scale').replaceChildren();
+  get('browse').hidden = get('interpret').hidden = true;
   get('samples').replaceChildren();
   get('date').disabled = get('station').disabled = true;
   get('permalink').hidden = get('prev').hidden = get('next').hidden = true;
@@ -85,6 +120,7 @@ try {
   const beach = Object.hasOwn(index.beaches, preset.beach) ? preset.beach : fallback;
   options('city', Object.keys(index.cities).map(c => [c,c]), index.beaches[beach].city);
   await load('city',{...preset,beach});
+  if (location.hash === '#scale') get('browse').scrollIntoView();
   for (const id of ['city','beach','year']) get(id).addEventListener('change', () => load(id));
   for (const id of ['date','station']) get(id).addEventListener('change', () => {offset = 0; render();});
   get('prev').addEventListener('click', () => {offset -= size; render();});
