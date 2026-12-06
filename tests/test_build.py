@@ -29,6 +29,9 @@ class ArchiveTests(unittest.TestCase):
             page=(ROOT/"dist"/url.split("/beachsheet/")[1]/"index.html").read_text()
             self.assertIn('href="'+url+'"',page)
             self.assertEqual(page.count('rel="canonical"'),1)
+            icon = page.split('rel="icon" type="image/svg+xml" href="')[1].split('"')[0]
+            self.assertEqual(((ROOT/'dist'/url.split('/beachsheet/')[1])/icon).resolve(), ROOT/'dist/parasol.svg')
+            self.assertIn(f'<img src="{icon}"', page)
             self.assertEqual(page.count('/assets/tool-finder.js')+page.count('/assets/tool-metrics.js'),1)
             self.assertNotRegex(page,r"\[\[[a-z]+\]\]")
         self.assertIn("CFU/100 mL",(ROOT/"dist/index.html").read_text())
@@ -49,5 +52,6 @@ class ArchiveTests(unittest.TestCase):
         index=dict(cities={'New':{'named_beaches':2,'advisory':'https://example.org/','last':'2026-09-30'}},
                    beaches={'a':dict(city='New',last_reported='2026-08-20'),'b':dict(city='New',last_reported=None)})
         page=coverage(index,{'sites':[{'rows':[['2026-09-05',2]]}]},'../')
-        self.assertIn('New · 2026-08-20',page)
+        self.assertIn('Latest result · 2026-08-20',page)
+        self.assertIn('../../?beach=a#stations',page)
         self.assertNotIn('2026-09-30',page)

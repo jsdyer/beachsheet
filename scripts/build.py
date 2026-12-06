@@ -125,13 +125,13 @@ def home(index, profiles, data, coastal_links, coastal, ottawa):
         ("date","Sample date",[("all","All dates")]+[(d,d) for d in dates],day),
         ("station","Station",[("all","All stations")]+[(s,s) for s in sorted({r[1] for r in rows})],"all")]
     fields = "".join(f'<label for="{k}">{label}<select id="{k}">{choices(options,val)}</select></label>' for k,label,options,val in controls)
-    return ('<div class="intro"><h1>Beach water quality history</h1><p class="lead">Compare bacteria counts at different points along a beach. '
-            'Lower counts generally mean less evidence of fecal contamination. Check local notices and signs before swimming.</p>'+COMMITMENTS+'</div>'
-            '<h2>Choose a collection</h2>'+guides.coverage(index,coastal,'results/',ottawa)+
+    return ('<div class="intro"><p class="kicker">Canadian beach archives</p><h1>Beach water quality history</h1><p class="lead">Explore bacteria counts by beach, station and sampling date. '
+            'For swimming today, check local notices and signs at the beach.</p>'+COMMITMENTS+'</div>'
+            '<h2>Choose a collection</h2><p>Each date is the latest measurement anywhere in that archive. Individual beaches may have older readings.</p>'+guides.coverage(index,coastal,'results/',ottawa)+
             '<h3>Compare two sites in Ottawa or Metro Vancouver</h3>'+means.pairs('results/')+
             '<p><a href="results/compare-beaches/">Choose any two sites in the same collection →</a> · <a href="#coast">All site histories</a></p>'+
             f'<p><a href="results/{guides.PLACES}">Find newer notices and reports in other provinces →</a></p>'
-            '<section class="explorer" id="stations"><h2>Toronto and Halifax · individual samples</h2>'+guides.examples()+
+            '<section class="explorer" id="stations"><h2>Toronto and Halifax · individual samples</h2><p>Lower counts generally mean less evidence of fecal contamination. Choose a station or try a saved example.</p>'+guides.examples()+
             f'<p><a href="results/{guides.READ}">How to read a beach test</a> · <a href="#coast">Ottawa and Metro Vancouver averages</a></p>'
             '<div class="filters">'+fields+'</div>'
             '<noscript><p>This page shows the Toronto example without JavaScript. Enable it for other selections or open a saved beach history below.</p></noscript>'

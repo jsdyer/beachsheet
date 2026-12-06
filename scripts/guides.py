@@ -28,19 +28,33 @@ def saved(rows, name, day):
 def coverage(index, coastal, prefix, ottawa=None):
     import metro, ottawa as oph
     cards = []
-    for city,info in index['cities'].items():
-        dates = [b['last_reported'] for b in index['beaches'].values() if b['city']==city and b['last_reported']]
-        latest = max(dates,default='No result')
-        cards.append(f'<li><strong>{escape(city)} · {escape(latest)}</strong>{info["named_beaches"]} named beaches · station samples'
-                     f'<span><a href="{"" if prefix=="results/" else "../../"}#stations">Station picker</a> · <a href="{escape(info["advisory"])}">{escape(city)} notices ↗</a></span></li>')
-    latest = max(s['rows'][-1][0] for s in coastal['sites'])
+    home = '' if prefix=='results/' else '../../'
     base = '' if prefix=='results/' else '../'
-    cards.append(f'<li><strong>Metro Vancouver · {latest}</strong>{len(coastal["sites"])} sites · 30-day means'
-                 f'<span><a href="{base}#metro">Browse sites</a> · Notices from <a href="{metro.ADVISORIES}">VCH</a> and <a href="{metro.FRASER}">Fraser Health</a></span></li>')
+
+    def card(city, latest, summary, url, action, notices):
+        return (f'<li><strong><a href="{escape(url)}">{escape(city)} <span aria-hidden="true">→</span></a></strong>'
+                f'<span class="last-date">Latest result · {escape(latest)}</span>{summary}'
+                f'<span class="collection-action">{action}</span><span class="notices">{notices}</span></li>')
+
+    for city,info in index['cities'].items():
+        # Open a real station in the selected city, even when visiting from the province guide.
+        samples = [(b['last_reported'],key) for key,b in index['beaches'].items()
+                   if b['city']==city and b['last_reported']]
+        latest = max((day for day,_ in samples),default='No result')
+        preferred = {'Toronto':'toronto-marie-curtis-park-east-beach','Halifax':'halifax-chocolate-lake-beach'}.get(city)
+        key = preferred if any(k==preferred for _,k in samples) else max(samples,default=(None,None))[1]
+        url = home+'?'+urlencode({'beach':key})+'#stations' if key else prefix
+        cards.append(card(city,latest,f'{info["named_beaches"]} named beaches · station samples',
+                          url,'Choose a station' if key else 'Browse histories',
+                          f'<a href="{escape(info["advisory"])}">{escape(city)} notices ↗</a>'))
+    latest = max(s['rows'][-1][0] for s in coastal['sites'])
+    cards.append(card('Metro Vancouver',latest,f'{len(coastal["sites"])} sites · 30-day means',
+                      base+'#metro','Browse sites',
+                      f'Notices from <a href="{metro.ADVISORIES}">VCH</a> and <a href="{metro.FRASER}">Fraser Health</a>'))
     if ottawa:
         latest = max(d for s in ottawa['sites'] for d,v in s['rows'] if v is not None)
-        cards.append(f'<li><strong>Ottawa · {latest}</strong>{len(ottawa["sites"])} sites · sampling-day means'
-                     f'<span><a href="{base}#ottawa">Browse sites</a> · <a href="{oph.NOTICES}">Ottawa notices ↗</a></span></li>')
+        cards.append(card('Ottawa',latest,f'{len(ottawa["sites"])} sites · sampling-day means',
+                          base+'#ottawa','Browse sites',f'<a href="{oph.NOTICES}">Ottawa notices ↗</a>'))
     return '<ul class="cards coverage">'+''.join(cards)+'</ul>'
 
 

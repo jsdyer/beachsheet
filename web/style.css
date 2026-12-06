@@ -40,3 +40,75 @@ tr:target{outline:3px solid #b8630c;outline-offset:-3px}
 code{overflow-wrap:anywhere}
 @media(max-width:760px){.pair-filters{grid-template-columns:1fr 1fr}#legend div{padding:.4rem}#legend strong{font-size:1.5rem}}
 @media(max-width:410px){.pair-filters{grid-template-columns:1fr}}
+
+/* Coastal colours echo the parasol mark. Keep the orange chart bars distinct. */
+:root {
+  --ink:#063b49; --sea:#00758a; --line:#b0cdd4; --paper:#f3fafb;
+  --sun:#ffe583; --surf:#75e1ef;
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+header { background:var(--ink); border-bottom:4px solid var(--surf); }
+nav { padding-block:.45rem; }
+nav a:hover { color:var(--sun); }
+.brand { font-size:1.32rem; letter-spacing:-.035em; gap:.65rem; }
+.brand img { border:1px solid #6ca4ae; border-radius:10px; }
+header :focus-visible { outline-color:var(--sun); }
+h1,h2,.panel figcaption { font-family:inherit; font-weight:780; letter-spacing:-.038em; }
+h1 { max-width:22ch; }
+main:has(>.intro) { padding-top:0; }
+.intro {
+  position:relative; isolation:isolate; overflow:hidden;
+  margin-bottom:1.5rem; padding:clamp(1.2rem,3vw,2.25rem);
+  background:linear-gradient(105deg,#d9f7fa,#afeaf2);
+  border-radius:0 0 1.2rem 1.2rem; border-bottom:4px solid var(--ink);
+}
+.intro h1 { max-width:16ch; font-size:clamp(2.2rem,5.3vw,3.95rem); line-height:1; }
+.intro .lead { max-width:58ch; }
+.intro .commitments { margin-bottom:0; color:#214f5b; }
+.kicker,.coverage .last-date { font-size:.77rem; font-weight:750; letter-spacing:.06em; text-transform:uppercase; }
+@media(min-width:800px) {
+  .intro { padding-right:36%; }
+  /* Sun, headland and water sit in the empty right side of the banner. */
+  .intro::after {
+    content:""; position:absolute; z-index:-1; inset:0 0 0 66%;
+    mask-image:linear-gradient(90deg,transparent,#000 24%);
+    background:
+      radial-gradient(ellipse 100% 22% at 94% 103%,#f4d491 99%,transparent 100%),
+      radial-gradient(ellipse 105% 18% at 83% 99%,#e9fdff 99%,transparent 100%),
+      radial-gradient(ellipse 108% 20% at 83% 97%,#00a4b6 99%,transparent 100%),
+      linear-gradient(transparent 66%,#0b7086 66%),
+      radial-gradient(ellipse 75% 32% at 110% 74%,#146372 99%,transparent 100%),
+      radial-gradient(circle at 54% 51%,var(--sun) 0 23%,transparent 23.4%);
+  }
+}
+a:not(header a) { color:#005a72; }
+a:not(header a):hover { color:#002f40; }
+.cards li,.seasons li,section.explorer,.panel { border-radius:.7rem; }
+.cards.coverage { grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; margin:1rem 0 2rem; }
+.coverage li { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:.25rem; margin:0; padding:1.1rem; border-top:4px solid var(--sea); }
+.coverage li:hover,.coverage li:focus-within { border-color:var(--sea); }
+.coverage strong { width:100%; }
+.coverage strong a { display:flex; align-items:center; justify-content:space-between; gap:.5rem; font-size:1.3rem; text-decoration:none; }
+.coverage strong a::after { content:""; position:absolute; inset:0; border-radius:.7rem; }
+.coverage strong a:hover { text-decoration:underline; }
+.coverage .notices { position:relative; z-index:1; }
+.coverage strong a span { font-size:1.4rem; color:var(--sea); }
+.coverage .last-date { color:#365e6a; }
+.coverage .collection-action { color:var(--ink); font-weight:700; margin:.4rem 0 .2rem; padding:.38rem .8rem; background:#e0f6fa; border-radius:.35rem; }
+.coverage li:hover .collection-action,.coverage li:focus-within .collection-action { background:var(--sun); }
+.examples a,.browse button { background:#e2f6f9; border-color:#8ebac3; }
+.examples a:hover,.browse button:not(:disabled):hover { background:var(--sun); }
+.panel { background:white; border-top-color:var(--sea); }
+.bar:not(.high) { background:#00778d; }
+th { background:#d9f2f6; color:var(--ink); }
+tbody tr:nth-child(even) { background:#f1f8fa; }
+aside { background:#fff6d3; border-color:#bd8916; }
+@media(max-width:799px) {
+  .intro { border-right:5px solid var(--sun); }
+}
+@media(max-width:600px) {
+  .cards.coverage { grid-template-columns:1fr; gap:.7rem; }
+  .coverage li { padding:.8rem 1rem; }
+  .brand { font-size:1.04rem; }
+  .brand img { width:35px; height:35px; }
+}

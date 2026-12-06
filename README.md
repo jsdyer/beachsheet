@@ -6,6 +6,9 @@ Look up historical bacterial indicator measurements at beaches in Ottawa, Metro 
 Compare Petrie East Bay and Petrie River in Ottawa, or try the east and west sides of White Rock. Pick a point, find the largest difference on a shared date and open the original beach histories. Ottawa combines samples from one day. Metro Vancouver combines 30 days. Toronto and Halifax show individual stations instead. Check current local notices and signs before swimming.
 <!-- /coolcode:guide -->
 
+The shared page template uses `web/parasol.svg` for both the masthead and tab icon. Keep it aligned with the CoolCode catalogue mark. The collection cards in `scripts/guides.py` open a station in the selected city or its archive of averages. Each card shows the latest reported value date across the collection, which may differ from the selected beach.
+
+
 ## Sources
 
 | Municipality | Dataset | Licence | Current public notices |
