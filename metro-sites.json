@@ -1,5 +1,289 @@
 [
-  {"name":"Kitsilano Beach","tag":"LIMS.GMEAN30.BEB-05.ECOLI","slug":"kitsilano-beach-water-quality"},
-  {"name":"English Bay","tag":"LIMS.GMEAN30.BEB-03.ECOLI","slug":"english-bay-beach-water-quality"},
-  {"name":"Jericho Beach","tag":"LIMS.GMEAN30.BEB-06.ECOLI","slug":"jericho-beach-water-quality"}
+  {
+    "name": "Barnet Marine Park",
+    "city": "City of Burnaby",
+    "authority": "Fraser Health",
+    "tag": "LIMS.GMEAN30.BSB-01.ECOLI",
+    "slug": "barnet-marine-park-water-quality"
+  },
+  {
+    "name": "Centennial Beach",
+    "city": "City of Delta",
+    "authority": "Fraser Health",
+    "tag": "LIMS.GMEAN30.BCT-01.ECOLI",
+    "slug": "centennial-beach-water-quality"
+  },
+  {
+    "name": "Old Orchard Park",
+    "city": "City of Port Moody",
+    "authority": "Fraser Health",
+    "tag": "LIMS.GMEAN30.BPM-01.ECOLI",
+    "slug": "old-orchard-park-water-quality"
+  },
+  {
+    "name": "Sasamat Lake - Float Walk",
+    "city": "City of Port Moody",
+    "authority": "Fraser Health",
+    "tag": "LIMS.GMEAN30.PKS-P-BEL-81.ECOLI",
+    "slug": "sasamat-lake-float-walk-water-quality"
+  },
+  {
+    "name": "Sasamat Lake - Outdoor Centre",
+    "city": "City of Port Moody",
+    "authority": "Fraser Health",
+    "tag": "LIMS.GMEAN30.PKS-P-BEL-82.ECOLI",
+    "slug": "sasamat-lake-outdoor-centre-water-quality"
+  },
+  {
+    "name": "Sasamat Lake - White Pine Beach South",
+    "city": "City of Port Moody",
+    "authority": "Fraser Health",
+    "tag": "LIMS.GMEAN30.PKS-BEL-SOUTH.ECOLI",
+    "slug": "sasamat-lake-white-pine-beach-south-water-quality"
+  },
+  {
+    "name": "White Pine Beach North",
+    "city": "City of Port Moody",
+    "authority": "Fraser Health",
+    "tag": "LIMS.GMEAN30.PKS-P-BEL.ECOLI",
+    "slug": "white-pine-beach-north-water-quality"
+  },
+  {
+    "name": "Garry Point",
+    "city": "City of Richmond",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BRG-01.ECOLI",
+    "slug": "garry-point-water-quality"
+  },
+  {
+    "name": "Iona Beach",
+    "city": "City of Richmond",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BIB-01.ECOLI",
+    "slug": "iona-beach-water-quality"
+  },
+  {
+    "name": "Crescent Beach",
+    "city": "City of Surrey",
+    "authority": "Fraser Health",
+    "tag": "LIMS.GMEAN30.BCB-01.ECOLI",
+    "slug": "crescent-beach-water-quality"
+  },
+  {
+    "name": "Crescent Beach North",
+    "city": "City of Surrey",
+    "authority": "Fraser Health",
+    "tag": "LIMS.GMEAN30.BCB-02.ECOLI",
+    "slug": "crescent-beach-north-water-quality"
+  },
+  {
+    "name": "Acadia Beach",
+    "city": "City of Vancouver",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BTW-02.ECOLI",
+    "slug": "acadia-beach-water-quality"
+  },
+  {
+    "name": "Brockton Point",
+    "city": "City of Vancouver",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BBR-01.ECOLI",
+    "slug": "brockton-point-water-quality"
+  },
+  {
+    "name": "Crab Park",
+    "city": "City of Vancouver",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BCP-01.ECOLI",
+    "slug": "crab-park-water-quality"
+  },
+  {
+    "name": "English Bay",
+    "city": "City of Vancouver",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BEB-03.ECOLI",
+    "slug": "english-bay-beach-water-quality"
+  },
+  {
+    "name": "False Creek Central",
+    "city": "City of Vancouver",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BFC-03.ECOLI",
+    "slug": "false-creek-central-water-quality"
+  },
+  {
+    "name": "False Creek East",
+    "city": "City of Vancouver",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BFC-02.ECOLI",
+    "slug": "false-creek-east-water-quality"
+  },
+  {
+    "name": "False Creek West",
+    "city": "City of Vancouver",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BFC-01.ECOLI",
+    "slug": "false-creek-west-water-quality"
+  },
+  {
+    "name": "Jericho Beach",
+    "city": "City of Vancouver",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BEB-06.ECOLI",
+    "slug": "jericho-beach-water-quality"
+  },
+  {
+    "name": "Kitsilano Beach",
+    "city": "City of Vancouver",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BEB-05.ECOLI",
+    "slug": "kitsilano-beach-water-quality"
+  },
+  {
+    "name": "Kitsilano Point",
+    "city": "City of Vancouver",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BEB-09.ECOLI",
+    "slug": "kitsilano-point-water-quality"
+  },
+  {
+    "name": "Locarno Beach",
+    "city": "City of Vancouver",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BEB-07.ECOLI",
+    "slug": "locarno-beach-water-quality"
+  },
+  {
+    "name": "Second Beach",
+    "city": "City of Vancouver",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BEB-02.ECOLI",
+    "slug": "second-beach-water-quality"
+  },
+  {
+    "name": "Spanish Banks",
+    "city": "City of Vancouver",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BEB-08.ECOLI",
+    "slug": "spanish-banks-water-quality"
+  },
+  {
+    "name": "Spanish Banks Extension",
+    "city": "City of Vancouver",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BTW-01.ECOLI",
+    "slug": "spanish-banks-extension-water-quality"
+  },
+  {
+    "name": "Sunset Beach",
+    "city": "City of Vancouver",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BEB-04.ECOLI",
+    "slug": "sunset-beach-water-quality"
+  },
+  {
+    "name": "Third Beach",
+    "city": "City of Vancouver",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BEB-01.ECOLI",
+    "slug": "third-beach-water-quality"
+  },
+  {
+    "name": "Wreck Beach Trail 4 (Towers)",
+    "city": "City of Vancouver",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BTW-04.ECOLI",
+    "slug": "wreck-beach-trail-4-towers-water-quality"
+  },
+  {
+    "name": "Wreck Beach Trail 6 (Breakwater)",
+    "city": "City of Vancouver",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BTW-03.ECOLI",
+    "slug": "wreck-beach-trail-6-breakwater-water-quality"
+  },
+  {
+    "name": "Wreck Beach Trail 7 (Oasis)",
+    "city": "City of Vancouver",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BTW-06.ECOLI",
+    "slug": "wreck-beach-trail-7-oasis-water-quality"
+  },
+  {
+    "name": "White Rock Beach East",
+    "city": "City of White Rock",
+    "authority": "Fraser Health",
+    "tag": "LIMS.GMEAN30.BSU-03.ECOLI",
+    "slug": "white-rock-beach-east-water-quality"
+  },
+  {
+    "name": "White Rock Beach West",
+    "city": "City of White Rock",
+    "authority": "Fraser Health",
+    "tag": "LIMS.GMEAN30.BSU-04.ECOLI",
+    "slug": "white-rock-beach-west-water-quality"
+  },
+  {
+    "name": "Cates Park",
+    "city": "District of North Vancouver",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BBI-01.ECOLI",
+    "slug": "cates-park-water-quality"
+  },
+  {
+    "name": "Deep Cove",
+    "city": "District of North Vancouver",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BBI-02.ECOLI",
+    "slug": "deep-cove-water-quality"
+  },
+  {
+    "name": "Ambleside",
+    "city": "District of West Vancouver",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BWV-01.ECOLI",
+    "slug": "ambleside-water-quality"
+  },
+  {
+    "name": "Dundarave",
+    "city": "District of West Vancouver",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BWV-05.ECOLI",
+    "slug": "dundarave-water-quality"
+  },
+  {
+    "name": "Eagle Harbour",
+    "city": "District of West Vancouver",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BWV-02.ECOLI",
+    "slug": "eagle-harbour-water-quality"
+  },
+  {
+    "name": "Sandy Cove",
+    "city": "District of West Vancouver",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BWV-04.ECOLI",
+    "slug": "sandy-cove-water-quality"
+  },
+  {
+    "name": "Whytecliff Park",
+    "city": "District of West Vancouver",
+    "authority": "Vancouver Coastal Health",
+    "tag": "LIMS.GMEAN30.BWV-03.ECOLI",
+    "slug": "whytecliff-park-water-quality"
+  },
+  {
+    "name": "Bedwell Bay",
+    "city": "Village of Belcarra",
+    "authority": "Fraser Health",
+    "tag": "LIMS.GMEAN30.BBC-01.ECOLI",
+    "slug": "bedwell-bay-water-quality"
+  },
+  {
+    "name": "Belcarra Park (Picnic Area)",
+    "city": "Village of Belcarra",
+    "authority": "Fraser Health",
+    "tag": "LIMS.GMEAN30.BBC-02.ECOLI",
+    "slug": "belcarra-park-picnic-area-water-quality"
+  }
 ]

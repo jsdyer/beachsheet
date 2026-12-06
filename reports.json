@@ -1,5 +1,10 @@
 {
   "limits": {"E. coli":235, "Enterococci":70},
+  "pairs": [
+    ["metro","white-rock-beach-east","white-rock-beach-west","2026-04-28","White Rock · east and west"],
+    ["ottawa","ottawa-petrie-east-bay","ottawa-petrie-river","2026-08-11","Ottawa · two Petrie sites"],
+    ["metro","false-creek-east","false-creek-west","2026-09-17","False Creek · a large gap"]
+  ],
   "examples": [
     ["halifax-campbell-point-beach","2024-07-25","What do 54 and 42 mean?"],
     ["toronto-marie-curtis-park-east-beach","2026-09-07","Toronto · both sides of the line"],

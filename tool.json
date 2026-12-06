@@ -1,7 +1,7 @@
 {
   "id": "beachsheet",
   "title": "Beach Sheet",
-  "description": "Compare beach bacteria counts with single-sample references in Toronto and Halifax, explore Vancouver’s rolling means and find provincial reports.",
+  "description": "Compare E. coli histories at two Ottawa or Metro Vancouver sites, explore individual Toronto and Halifax beach samples and find current local notices.",
   "category": "places",
   "tags": [
     "beach water quality",
@@ -13,7 +13,13 @@
     "beach samples",
     "New Brunswick beaches",
     "Manitoba beaches",
-    "swimming advisories"
+    "swimming advisories",
+    "Ottawa beaches",
+    "White Rock",
+    "Surrey",
+    "Petrie Island",
+    "False Creek",
+    "Metro Vancouver"
   ],
   "icon": "map-pin",
   "url": "/beachsheet/",
@@ -22,7 +28,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Toronto and Halifax station samples and Metro Vancouver 30-day E. coli means are checked weekly. New Brunswick and Manitoba examples are dated excerpts.",
+    "detail": "Weekly checks cover Toronto and Halifax station samples, Ottawa sampling-day means and Metro Vancouver rolling 30-day means. New Brunswick and Manitoba examples are dated excerpts.",
     "cadence": "Weekly",
     "probes": [
       {
@@ -45,6 +51,26 @@
     "title": "Beach water quality histories"
   },
   "use_cases": [
+    {
+      "path": "results/compare-beaches/",
+      "title": "Compare two beach histories in Ottawa or Metro Vancouver"
+    },
+    {
+      "path": "results/ottawa-petrie-east-bay-water-quality/",
+      "title": "Petrie East Bay sampling history in Ottawa"
+    },
+    {
+      "path": "results/white-rock-beach-east-water-quality/",
+      "title": "White Rock Beach East water quality history"
+    },
+    {
+      "path": "results/crescent-beach-water-quality/",
+      "title": "Crescent Beach water quality history in Surrey"
+    },
+    {
+      "path": "results/false-creek-east-water-quality/",
+      "title": "False Creek East recreational water measurements"
+    },
     {
       "title": "What does an E. coli reading of 54 mean?",
       "path": "results/reading-beach-samples/"

@@ -25,17 +25,22 @@ def saved(rows, name, day):
             '<script type="module" src="../../scale.mjs"></script>')
 
 
-def coverage(index, coastal, prefix):
+def coverage(index, coastal, prefix, ottawa=None):
+    import metro, ottawa as oph
     cards = []
     for city,info in index['cities'].items():
         dates = [b['last_reported'] for b in index['beaches'].values() if b['city']==city and b['last_reported']]
         latest = max(dates,default='No result')
         cards.append(f'<li><strong>{escape(city)} · {escape(latest)}</strong>{info["named_beaches"]} named beaches · station samples'
-                     f'<span><a href="{escape(info["advisory"])}">Check {escape(city)} notices ↗</a></span></li>')
+                     f'<span><a href="{"" if prefix=="results/" else "../../"}#stations">Station picker</a> · <a href="{escape(info["advisory"])}">{escape(city)} notices ↗</a></span></li>')
     latest = max(s['rows'][-1][0] for s in coastal['sites'])
-    cards.append(f'<li><strong>Metro Vancouver · {latest}</strong>{len(coastal["sites"])} beaches · 30-day means'
-                 f'<span><a href="{prefix}kitsilano-beach-water-quality/">Explore Kitsilano</a> · '
-                 '<a href="https://www.vch.ca/en/service/public-beach-water-quality">Check notices ↗</a></span></li>')
+    base = '' if prefix=='results/' else '../'
+    cards.append(f'<li><strong>Metro Vancouver · {latest}</strong>{len(coastal["sites"])} sites · 30-day means'
+                 f'<span><a href="{base}#metro">Browse sites</a> · Notices from <a href="{metro.ADVISORIES}">VCH</a> and <a href="{metro.FRASER}">Fraser Health</a></span></li>')
+    if ottawa:
+        latest = max(d for s in ottawa['sites'] for d,v in s['rows'] if v is not None)
+        cards.append(f'<li><strong>Ottawa · {latest}</strong>{len(ottawa["sites"])} sites · sampling-day means'
+                     f'<span><a href="{base}#ottawa">Browse sites</a> · <a href="{oph.NOTICES}">Ottawa notices ↗</a></span></li>')
     return '<ul class="cards coverage">'+''.join(cards)+'</ul>'
 
 
@@ -71,7 +76,7 @@ MPN is a statistical estimate called the most probable number. Compare those mea
 <p><a href="../{PLACES}">Find reports by province</a></p></article>""")
 
 
-def provincial_guide(index, coastal):
+def provincial_guide(index, coastal, ottawa):
     nb = []
     for site in REPORTS['new_brunswick']:
         base = 'https://beaches.gnb.ca/en/SamplingLocation/'
@@ -86,10 +91,10 @@ def provincial_guide(index, coastal):
             'Check the newest archived beach results in Nova Scotia, Ontario and BC. Read New Brunswick and Manitoba examples and find Quebec and Saskatchewan reports.',
             f"""<article class="guide"><a href="../../">Beach Sheet</a><h1>How recent is the beach data?</h1>
 <p class="lead">The dates below are the last reported values anywhere in each local collection. Individual beaches may stop earlier. For swimming today, follow the authority’s latest advice and signs on site.</p>
-{coverage(index,coastal,'../')}
+{coverage(index,coastal,'../',ottawa)}
 <div class="examples"><a href="#nb">New Brunswick samples</a><a href="#mb">Manitoba conditions</a><a href="#more">Quebec and Saskatchewan</a></div>
 <h2>Ontario, Nova Scotia and British Columbia</h2>
-<p>The weekly archive check looks for new station records in Toronto and Halifax and new rolling means in Vancouver. A source check can succeed even when the latest measurement is several seasons old. Toronto sometimes includes later rows with no result.</p>
+<p>The weekly archive check looks for new station records in Toronto and Halifax plus sampling-day means in Ottawa and rolling means in Metro Vancouver. A source check can succeed even when the latest measurement is several seasons old. Toronto sometimes includes later rows with no result.</p>
 <p>Halifax’s <a href="{escape(index['cities']['Halifax']['source'])}">open station table</a> can lag behind its seasonal monitoring.
 The <a href="{escape(index['cities']['Halifax']['advisory'])}#water-testing">municipal beach page</a> publishes seasonal status updates and readings when guidelines are exceeded. Those notices give a partial picture, so we keep them separate from the archive.</p>
 <p><a href="../">Browse beach histories</a> · <a href="https://www.vch.ca/en/service/public-beach-water-quality">Vancouver Coastal Health notices</a></p>
@@ -105,5 +110,5 @@ MPN is the estimated most probable number per 100 millilitres. At Parlee, &lt;10
 <h2 id="more">More official beach finders</h2>
 <ul><li><a href="https://plages-app.appli.environnement.gouv.qc.ca/">Quebec · Environnement-Plage</a> lets you look up participating beaches and their ratings in French.</li>
 <li><a href="https://www.saskatchewan.ca/Residents/Environment-Public-Health-and-Safety/Environmental-Health/Healthy-Beach-Program">Saskatchewan · Healthy Beaches</a> publishes a provincial map and monitoring information.</li></ul>
-<p>These provincial tools open on their own websites. Only the three local collections above are refreshed here. The examples were reviewed December 4, 2026.</p>
+<p>These provincial tools open on their own websites. Only the four local collections above are refreshed here. The examples were reviewed December 4, 2026.</p>
 <p><a href="../{READ}">How to read bacteria counts</a></p></article>""")

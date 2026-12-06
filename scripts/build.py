@@ -2,6 +2,7 @@
 import json
 import shutil
 import guides
+import means
 from html import escape
 from pathlib import Path
 from urllib.parse import urlencode
@@ -111,7 +112,7 @@ def result_page(data, p, index):
     return title, desc, body
 
 
-def home(index, profiles, data, coastal_links, coastal):
+def home(index, profiles, data, coastal_links, coastal, ottawa):
     b = index["beaches"][DEFAULT]
     day = b["last_reported"]
     rows = read(data / DEFAULT / (day[:4] + ".json"))
@@ -126,10 +127,12 @@ def home(index, profiles, data, coastal_links, coastal):
     fields = "".join(f'<label for="{k}">{label}<select id="{k}">{choices(options,val)}</select></label>' for k,label,options,val in controls)
     return ('<div class="intro"><h1>Beach water quality history</h1><p class="lead">Compare bacteria counts at different points along a beach. '
             'Lower counts generally mean less evidence of fecal contamination. Check local notices and signs before swimming.</p>'+COMMITMENTS+'</div>'
-            '<h2>Latest readings in each archive</h2>'+guides.coverage(index,coastal,'results/')+
+            '<h2>Choose a collection</h2>'+guides.coverage(index,coastal,'results/',ottawa)+
+            '<h3>Compare two sites in Ottawa or Metro Vancouver</h3>'+means.pairs('results/')+
+            '<p><a href="results/compare-beaches/">Choose any two sites in the same collection →</a> · <a href="#coast">All site histories</a></p>'+
             f'<p><a href="results/{guides.PLACES}">Find newer notices and reports in other provinces →</a></p>'
-            '<section class="explorer"><h2>Compare individual samples</h2>'+guides.examples()+
-            f'<p><a href="results/{guides.READ}">How to read a beach test</a> · <a href="#coast">Vancouver 30-day averages</a></p>'
+            '<section class="explorer" id="stations"><h2>Toronto and Halifax · individual samples</h2>'+guides.examples()+
+            f'<p><a href="results/{guides.READ}">How to read a beach test</a> · <a href="#coast">Ottawa and Metro Vancouver averages</a></p>'
             '<div class="filters">'+fields+'</div>'
             '<noscript><p>This page shows the Toronto example without JavaScript. Enable it for other selections or open a saved beach history below.</p></noscript>'
             f'<h3 id="place">{e(b["name"])}</h3><p id="summary" role="status">{len(sample)} sample records · {day}</p>'
@@ -146,7 +149,6 @@ def home(index, profiles, data, coastal_links, coastal):
 
 
 def build(root=ROOT):
-    import metro
     tool = read(root / "tool.json")
     profiles = read(root / "profiles.json")
     data = root / "web/data"
@@ -169,6 +171,7 @@ def build(root=ROOT):
                          "description":f'Municipal beach water sampling data in {city}.',
                          "license":s["license"],"creator":{"@type":"Organization","name":s["publisher"]},
                          "temporalCoverage":s["first"]+"/"+s["last"]} for city,s in index["cities"].items()]
+            datasets.extend(means.dataset(region,archive) for region,archive in archives.items())
             page = add_search_metadata(page,tool,category="ReferenceApplication",datasets=datasets)
         target = dest / path / "index.html"
         target.parent.mkdir(parents=True,exist_ok=True)
@@ -176,20 +179,24 @@ def build(root=ROOT):
         pages[path] = canon
 
     coastal = read(data / "metro-vancouver.json")
-    def coastal_section(prefix):
-        return '<section id="coast"><h2>Vancouver beach water quality history</h2><p>Browse Metro Vancouver’s 30-day E. coli geometric means by calculation date. <a href="'+metro.ADVISORIES+'">Current Vancouver Coastal Health beach notices</a>.</p>'+metro.listings(coastal,prefix)+'</section>'
-
-    render("", "Beach water quality history in Vancouver, Toronto and Halifax", tool["description"],
-           home(index,profiles,data,coastal_section("results/"),coastal))
+    ottawa = read(data / "ottawa.json")
+    archives = dict(ottawa=ottawa,metro=coastal)
+    slugs = [s['slug'] for collection in archives.values() for s in collection['sites']]
+    if len(slugs)!=len(set(slugs)) or set(slugs) & {p['path'] for p in profiles}:
+        raise ValueError('Repeated beach history path')
+    render("", "Beach water quality history in Ottawa, Metro Vancouver, Toronto and Halifax", tool["description"],
+           home(index,profiles,data,means.listings(archives,"results/"),coastal,ottawa))
     render("results/"+guides.READ,*guides.reading_guide(index,data))
-    render("results/"+guides.PLACES,*guides.provincial_guide(index,coastal))
-    render("results/","Vancouver, Toronto and Halifax beach water histories","Browse historical station readings and compare municipal sampling seasons.",
-           '<h1>Beach sampling histories</h1><p class="lead">Choose a beach to see its stations, the years sampled and the last recorded measurements.</p>'
-           f'<p><a href="{guides.READ}">What do 54 and 42 mean?</a> · <a href="{guides.PLACES}">Reports by province</a></p>'+directory(index,profiles,"./")+coastal_section("./"))
+    render("results/"+guides.PLACES,*guides.provincial_guide(index,coastal,ottawa))
+    render("results/","Ottawa, Metro Vancouver, Toronto and Halifax beach water histories","Browse historical station readings and compare municipal sampling seasons.",
+           '<h1>Beach sampling histories</h1><p class="lead">Choose an archive to see reported dates and values.</p><p><a href="compare-beaches/">Compare two Ottawa or Metro Vancouver sites</a> · <a href="#ottawa">Ottawa</a> · <a href="#metro">Metro Vancouver</a></p><h2>Toronto and Halifax station records</h2>'
+           f'<p><a href="{guides.READ}">What do 54 and 42 mean?</a> · <a href="{guides.PLACES}">Reports by province</a></p>'+directory(index,profiles,"./")+means.listings(archives,"./"))
     for p in profiles:
         render("results/"+p["path"]+"/", *result_page(data,p,index))
-    for site in coastal["sites"]:
-        render("results/"+site["slug"]+"/", *metro.result(site,coastal["checked"]))
+    render("results/"+means.COMPARE,*means.comparison(archives))
+    for region,archive in archives.items():
+        for site in archive['sites']:
+            render("results/"+site["slug"]+"/", *means.result(site,region,archive))
     sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     for canonical in pages.values():
         ET.SubElement(ET.SubElement(sitemap,"url"),"loc").text = canonical
