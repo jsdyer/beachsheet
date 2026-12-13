@@ -1,7 +1,7 @@
 {
   "id": "beachsheet",
   "title": "Beach Sheet",
-  "description": "Compare E. coli histories at two Ottawa or Metro Vancouver sites, explore individual Toronto and Halifax beach samples and find current local notices.",
+  "description": "Compare beach bacteria records in Toronto, Halifax, Ottawa and Metro Vancouver. Explore what changed after rain in Toronto and Halifax.",
   "category": "places",
   "tags": [
     "beach water quality",
@@ -19,7 +19,9 @@
     "Surrey",
     "Petrie Island",
     "False Creek",
-    "Metro Vancouver"
+    "Metro Vancouver",
+    "rain",
+    "precipitation"
   ],
   "icon": "map-pin",
   "url": "/beachsheet/",
@@ -28,7 +30,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Weekly checks cover Toronto and Halifax station samples, Ottawa sampling-day means and Metro Vancouver rolling 30-day means. New Brunswick and Manitoba examples are dated excerpts.",
+    "detail": "Weekly municipal beach checks and ECCC daily precipitation for Toronto and Halifax. Ottawa uses sampling-day means and Metro Vancouver uses 30-day means.",
     "cadence": "Weekly",
     "probes": [
       {
@@ -102,6 +104,10 @@
     {
       "title": "Kitsilano Beach 30-day E. coli history",
       "path": "results/kitsilano-beach-water-quality/"
+    },
+    {
+      "path": "rain/",
+      "title": "Compare beach bacteria after wet and dry spells"
     }
   ]
 }

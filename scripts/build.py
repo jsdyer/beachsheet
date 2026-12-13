@@ -127,6 +127,7 @@ def home(index, profiles, data, coastal_links, coastal, ottawa):
     fields = "".join(f'<label for="{k}">{label}<select id="{k}">{choices(options,val)}</select></label>' for k,label,options,val in controls)
     return ('<div class="intro"><p class="kicker">Canadian beach archives</p><h1>Beach water quality history</h1><p class="lead">Explore bacteria counts by beach, station and sampling date. '
             'For swimming today, check local notices and signs at the beach.</p>'+COMMITMENTS+'</div>'
+            '<p class="rain-tabs"><strong>All collections</strong> · <a href="results/compare-beaches/">Compare two sites</a> · <a href="rain/">After the rain</a></p>'
             '<h2>Choose a collection</h2><p>Each date is the latest measurement anywhere in that archive. Individual beaches may have older readings.</p>'+guides.coverage(index,coastal,'results/',ottawa)+
             '<h3>Compare two sites in Ottawa or Metro Vancouver</h3>'+means.pairs('results/')+
             '<p><a href="results/compare-beaches/">Choose any two sites in the same collection →</a> · <a href="#coast">All site histories</a></p>'+
@@ -186,6 +187,9 @@ def build(root=ROOT):
         raise ValueError('Repeated beach history path')
     render("", "Beach water quality history in Ottawa, Metro Vancouver, Toronto and Halifax", tool["description"],
            home(index,profiles,data,means.listings(archives,"results/"),coastal,ottawa))
+    render("rain/","Beach bacteria after rain in Halifax and Toronto",
+           "Compare historical measurements after dry and wet weather by beach, indicator and season.",
+           (root/"scripts/rain.html").read_text())
     render("results/"+guides.READ,*guides.reading_guide(index,data))
     render("results/"+guides.PLACES,*guides.provincial_guide(index,coastal,ottawa))
     render("results/","Ottawa, Metro Vancouver, Toronto and Halifax beach water histories","Browse historical station readings and compare municipal sampling seasons.",

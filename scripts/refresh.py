@@ -99,6 +99,13 @@ def main():
         new = collect(raw, tmp, datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
         collect_metro(tmp,new["checked_at"])
         collect_ottawa(tmp,new["checked_at"])
+        from rain import update
+        try:
+            update(tmp,dest/'rain.json')
+        except (OSError,ValueError,KeyError,TypeError) as err:
+            import shutil
+            print('::warning::Retaining prior precipitation comparison',err)
+            shutil.copyfile(dest/'rain.json',tmp/'rain.json')
         if previous:
             for city, s in previous["cities"].items():
                 n = new["cities"][city]

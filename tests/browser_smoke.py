@@ -102,6 +102,21 @@ def main():
                 expect(page.locator("aside")).to_contain_text("Fraser Health")
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 assert not errors,errors
+                page.goto(url)
+                page.click('a[href="rain/"]')
+                expect(page.locator("#answer")).to_contain_text("median")
+                page.click("#rainy")
+                expect(page.locator("#probe")).to_contain_text("numeric samples")
+                page.select_option("#beach","halifax-albro-lake-beach")
+                page.select_option("#lag","3")
+                page.reload()
+                expect(page.locator("#question")).to_contain_text("Albro")
+                assert page.locator("#lag").input_value()=="3"
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                page.screenshot(path=str(ROOT/'browser-checks/rain.png'),full_page=True)
+                page.locator("#probe a").click()
+                expect(page.locator("#place")).to_contain_text("Albro")
+                assert not errors,errors
                 browser.close()
         finally:
             server.shutdown()
