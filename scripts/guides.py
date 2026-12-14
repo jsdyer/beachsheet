@@ -19,9 +19,9 @@ def examples(prefix=''):
     return '<div class="examples">'+''.join(links)+'</div>'
 
 
-def saved(rows, name, day):
+def saved(rows, name, day, city, index):
     return (f'<div id="scale" data-limits="{LIMITS}" data-saved="{escape(json.dumps(rows))}" '
-            f'data-beach="{escape(name)}" data-day="{escape(day)}"></div>'
+            f'data-city="{escape(city)}" data-notice="{escape(index["cities"][city]["advisory"])}" data-checked="{escape(index["checked_at"])}" data-beach="{escape(name)}" data-day="{escape(day)}"></div>'
             '<script type="module" src="../../scale.mjs"></script>')
 
 
@@ -70,7 +70,7 @@ def reading_guide(index, data):
             f"""<article class="guide"><a href="../../">Beach Sheet</a><h1>What does an E. coli reading of 54 mean?</h1>
 <p class="lead">At Campbell Point Beach on July 25, 2024, station A measured 54 and station B measured 42.
 Both were below the single-sample reference of 235 that Halifax used that summer. The smaller number means fewer colony-forming units in the same volume of water.</p>
-{saved(rows,beach['name'],day)}
+{saved(rows,beach['name'],day,beach['city'],index)}
 <p><a href="{escape(hrm['source'])}">Halifax sampling records</a> · <a href="{escape(hrm['advisory'])}#water-testing">Local guidance and beach notices</a></p>
 <h2>What is being counted?</h2>
 <p>CFU/100 mL means colony-forming units per 100 millilitres, two fifths of a 250 mL cup.

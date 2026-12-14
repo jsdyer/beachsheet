@@ -1,3 +1,4 @@
+import {context} from './status.mjs';
 import {displayValue,panels} from './model.mjs';
 
 function el(tag, text, cls) {
@@ -7,9 +8,16 @@ function el(tag, text, cls) {
   return node;
 }
 
-export function chart(target, rows, beach, day, limits) {
+export function chart(target, rows, beach, day, limits, {city, checked, notice}) {
   target.replaceChildren();
   for (const {indicator,units,ref,items,end,above,count} of panels(rows,limits)) {
+    const latest = items.map(({row}) => row[0]).sort().at(-1);
+    const missing = items.every(({row}) => row[4] === null);
+    target.append(context({
+      city, day:latest, checked, label:day === 'all' ? 'Newest sample shown' : 'Sample date',
+      measure:'Individual station samples' + (missing ? ' · No results recorded' : ''),
+      notices:[[city, notice]],
+    }));
     const box = el('figure',undefined,'panel');
     box.append(el('p',day === 'all' ? 'Dates shown on this page' : day,'stamp'),
       el('figcaption',beach),el('p',indicator+' · '+units,'unit'));
@@ -53,4 +61,4 @@ export function chart(target, rows, beach, day, limits) {
 }
 
 const saved = document.querySelector('[data-saved]');
-if (saved) chart(saved,JSON.parse(saved.dataset.saved),saved.dataset.beach,saved.dataset.day,JSON.parse(saved.dataset.limits));
+if (saved) chart(saved,JSON.parse(saved.dataset.saved),saved.dataset.beach,saved.dataset.day,JSON.parse(saved.dataset.limits),saved.dataset);

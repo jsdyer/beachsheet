@@ -1,3 +1,4 @@
+import {context} from './status.mjs';
 import {summarize} from './rain-model.mjs';
 const $=id=>document.getElementById(id);
 const node=(tag,text='')=>{const el=document.createElement(tag);el.textContent=text;return el};
@@ -17,7 +18,7 @@ function loadBeach(marker,season){
   const years=[...new Set(data.series[$('marker').value].map(r=>r[0].slice(0,4)))].reverse();
   set('season',[['','All years'],...years.map(y=>[y,y])],season);
 }
-function chart(rows,beach){
+function chart(rows,beach,info){
   const canvas=document.createElement('canvas');
   $('dots').replaceChildren(canvas);
   const slider=$('selected');
@@ -52,6 +53,7 @@ function chart(rows,beach){
   const sample=r=>link(r.day,'../?'+new URLSearchParams({beach,year:r.day.slice(0,4),date:r.day})+'#stations');
   function update(){
     const r=rows[+slider.value];
+    $('point-context').replaceChildren(context({...info, day:r.day, label:'Selected sample'}));
     const text=num(r.sum)+' mm before sampling · Median '+num(r.value)+' CFU/100 mL · '+r.n+' numeric samples · '+r.skip+' omitted';
     $('probe').replaceChildren(sample(r),' · ',text);
     slider.setAttribute('aria-valuetext',r.day+' '+text);
@@ -115,7 +117,15 @@ function render(){
     row.append(node('span',['Dry · 0 mm','>0 to <'+amount+' mm','≥'+amount+' mm'][i]+' · '+num(bin.count)+' days'),track,node('strong',bin.count?num(bin.value):'—'));
     $('bins').append(row);
   });
-  chart(rows,beach);
+  const info={
+    city, checked:archive.samplesChecked, notices:[[city,s.advisory]],
+    measure:'Daily median · Rain over '+lag+' preceding '+(lag==='1'?'day':'days'),
+  };
+  $('group-context').replaceChildren(context({
+    ...info, day:rows.at(-1).day, label:'Newest matched sample',
+    measure:info.measure.replace('Daily median','Median of daily medians'),
+  }));
+  chart(rows,beach,info);
 }
 try{
   [archive,index]=await Promise.all(['rain','index'].map(async name=>(await fetch('../data/'+name+'.json')).json()));

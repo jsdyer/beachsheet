@@ -1,3 +1,4 @@
+import {context} from './status.mjs';
 import {paired,largestGap} from './compare-model.mjs';
 const get=id=>document.getElementById(id);
 const make=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node;};
@@ -75,9 +76,17 @@ function select(day){
   get('day').value=day;
   const [a,b]=rows.find(r=>r.day===day).values;
   get('legend').replaceChildren(...sites.map((s,i)=>{
-    const panel=make('div',''),name=link('../'+s.slug+'/',(i?'□ ':'● ')+s.name);
+    const target='../'+s.slug+'/'+(s.rows.some(r=>r[0]===day)?'#d'+day:'');
+    const panel=make('div',''),name=link(target,(i?'□ ':'● ')+s.name);
     panel.append(name,make('strong',fmt(i?b:a)),make('small',s.city));
     return panel;
+  }));
+  const region=sources[get('region').value];
+  get('comparison-context').replaceChildren(context({
+    day, city:region.name, checked:data.checked,
+    label:region.file==='metro-vancouver' ? 'Calculated' : 'Sampled',
+    measure:region.unit+(a===null||b===null?' · Incomplete pair':''),
+    notices:[...new Set(sites.map(s=>s.authority))].map(name=>[name,notices[name]]),
   }));
   get('difference').textContent=day+' · '+(a===null||b===null?'A paired result is unavailable on this date.':a===b?'The two means matched.':sites[a>b?0:1].name+' was higher by '+fmt(Math.abs(a-b))+' per 100 mL.');
   const query=new URLSearchParams({region:get('region').value,a:key(sites[0]),b:key(sites[1]),year:get('year').value,date:day});
@@ -94,7 +103,7 @@ function season(want){
   get('gap').disabled=!peak;
   get('gap').onclick=()=>select(peak.day);
   get('heading').textContent=region.name+' · E. coli in '+year;
-  get('units').textContent=region.unit+' · Choose a date on the chart or below.';
+
   get('method').textContent=region.note+' Lines stop at missing reports and gaps over ten days.';
   const refs=[link(region.source,'Original data')];
   for(const name of new Set(sites.map(s=>s.authority)))refs.push(' · ',link(notices[name],name+' notices'));

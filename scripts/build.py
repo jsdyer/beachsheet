@@ -100,7 +100,7 @@ def result_page(data, p, index):
             f'<p>Indicators in the archive: {e(", ".join(b["indicators"]))}. {b["count"]-b["reported"]:,} rows have no recorded result.</p>'
             f'<aside><strong>For swimming today</strong>{authority(b["city"], s)}</aside>'
             f'<section><h2>Station readings on {day}</h2><p>Most recent sample date with a reported value in this beach archive. '
-            'Each row is a station measurement on that date.</p>' + guides.saved(sample,b['name'],day) +
+            'Each row is a station measurement on that date.</p>' + guides.saved(sample,b['name'],day,b['city'],index) +
             f'<p><a href="../{guides.READ}">How to read the scale</a> · <a href="{guides.HEALTH}">Health Canada references</a>. Local decisions and earlier years may use other criteria.</p>' + table(sample) +
             f'<p><a class="action" href="../../?{urlencode({"beach":key,"year":day[:4],"date":day})}">'
             'Explore this beach by date →</a></p></section>'

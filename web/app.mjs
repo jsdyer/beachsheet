@@ -30,7 +30,10 @@ function render() {
   const visible = result.slice(offset, offset + size);
   const key = get('beach').value;
   const limits = JSON.parse(get('scale').dataset.limits);
-  chart(get('scale'),visible,index.beaches[key].name,day,limits);
+  const city = index.beaches[key].city;
+  chart(get('scale'),visible,index.beaches[key].name,day,limits, {
+    city, checked:index.checked_at, notice:index.cities[city].advisory,
+  });
   const selected = matchRows(rows,all,station);
   const days = [...new Set(selected.map(r=>r[0]))];
   const i = days.indexOf(day);

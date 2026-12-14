@@ -15,11 +15,13 @@
  <p id="rain-status" role="status">Reading the archived samples…</p>
  <div id="out" hidden>
   <h2 id="question"></h2>
+  <div id="group-context"></div>
   <p id="answer"></p>
   <div id="bins"></div>
   <p class="commitments">Bars show the median of daily medians in CFU/100 mL. Each sampling day has equal weight. The groups can have very different sample sizes.</p>
   <h3>Which days stand out?</h3>
   <p>Each dot represents a sampling day. Green means dry, gray falls between groups and orange meets your wet threshold. Horizontal position shows precipitation. Higher dots mean higher bacteria counts. Vertical spacing uses a logarithmic scale so you can see smaller counts too.</p>
+  <div id="point-context"></div>
   <div id="dots"></div>
   <label>Inspect a point or slide through the dates<input type="range" id="selected" min="0" value="0"></label>
   <div id="probe" aria-live="polite"></div>

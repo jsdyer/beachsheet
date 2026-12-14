@@ -4,8 +4,11 @@ Look up historical bacterial indicator measurements at beaches in Ottawa, Metro 
 
 <!-- coolcode:guide -->
 Compare Petrie East Bay and Petrie River in Ottawa, or try the east and west sides of White Rock. Pick a point, find the largest difference on a shared date and open the original beach histories. Ottawa combines samples from one day. Metro Vancouver combines 30 days. Toronto and Halifax show individual stations instead. Check current local notices and signs before swimming.
+Change the comparison date to see how old that result is and open the local authority’s notices above the chart. The source check tells you when we checked the file. Current conditions remain unknown here.
 Open After the rain and choose Sunnyside Beach. Compare one and three preceding days at the same wet threshold. Inspect an unusual dot, then open its date for the original samples. A regional weather station may miss local rain.
 <!-- /coolcode:guide -->
+
+Age uses the calendar date in the beach region, including the calculation date for a Metro Vancouver rolling mean. On an all-dates station chart the newest date on that page sets the age. In After the rain, the bars use the newest matched date and the scatter plot tracks the selected point. If adding a region, include its time zone in `web/status.mjs` and verify local notice links.
 
 The shared page template uses `web/parasol.svg` for both the masthead and tab icon. Keep it aligned with the CoolCode catalogue mark. The collection cards in `scripts/guides.py` open a station in the selected city or its archive of averages. Each card shows the latest reported value date across the collection, which may differ from the selected beach.
 

@@ -67,8 +67,11 @@ def result(site,region,data):
     end = max(250, value*1.1)
     query = urlencode(dict(region=region,a=key(site),year=day[:4],date=day))
     body = (f'<a href="../#{region}">All {REGIONS[region]} histories</a><h1>{title}</h1><p class="lead">{e(desc)}</p>'
-            f'<aside><a href="{NOTICES[authority]}">Check {authority} for current beach notices</a>. Follow posted signs.</aside>'
-            f'<section><h2>Last result in this archive</h2><p>{NOTES[region]}</p>'
+            f'<section><h2>Last result in this archive</h2><p>{NOTES[region]} Follow posted signs.</p>'
+            f'<aside class="sample-context" data-city="{REGIONS[region]}" data-day="{day}">'
+            f'<div><strong>Result date · {day}</strong><span>{method.capitalize()} geometric mean</span>'
+            f'<small>Source checked {e(data["checked"][:10])} · Current conditions unknown</small></div>'
+            f'<a href="{NOTICES[authority]}">Check {authority} for current beach notices</a></aside>'
             f'<figure class="panel" style="--line-at:{20000/end}%"><figcaption>{name} · {day}</figcaption>'
             f'<p>{method.capitalize()} E. coli mean · {unit}</p><div class="reading"><span class="station">From zero</span>'
             f'<span class="track" aria-hidden="true"><span class="bar{" high" if value>200 else ""}" style="width:{100*value/end}%"></span></span>'
@@ -122,7 +125,7 @@ def comparison(archives):
 <section class="explorer" id="means" hidden>
 <div class="pair-filters"><label>Collection<select id="region"><option value="metro">Metro Vancouver</option><option value="ottawa">Ottawa</option></select></label>
 <label>First site<select id="a"></select></label><label>Second site<select id="b"></select></label><label>Year<select id="year"></select></label></div>
-<div id="plot"><h2 id="heading"></h2><p id="units"></p><div id="legend"></div><div id="graph"></div>
+<div id="plot"><h2 id="heading"></h2><div id="comparison-context"></div><div id="legend"></div><div id="graph"></div>
 <div class="actions"><label>Date<select id="day"></select></label><button id="gap">Largest difference</button><a id="share">Link to this comparison</a></div>
 <p id="difference" role="status"></p></div>
 <p id="method"></p><p id="checked"></p><details><summary>Read all dates in a table</summary><div class="tablewrap"><table id="values"></table></div></details>
