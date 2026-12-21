@@ -25,6 +25,13 @@ def saved(rows, name, day, city, index):
             '<script type="module" src="../../scale.mjs"></script>')
 
 
+def metro_notice(archive):
+    if not archive.get('retained'):
+        return ''
+    return (f'<p class="note"><strong>Metro Vancouver update unavailable.</strong> '
+            f'Showing the archive last checked {escape(archive["checked"][:10])}.</p>')
+
+
 def coverage(index, coastal, prefix, ottawa=None):
     import metro, ottawa as oph
     cards = []
@@ -55,7 +62,7 @@ def coverage(index, coastal, prefix, ottawa=None):
         latest = max(d for s in ottawa['sites'] for d,v in s['rows'] if v is not None)
         cards.append(card('Ottawa',latest,f'{len(ottawa["sites"])} sites · sampling-day means',
                           base+'#ottawa','Browse sites',f'<a href="{oph.NOTICES}">Ottawa notices ↗</a>'))
-    return '<ul class="cards coverage">'+''.join(cards)+'</ul>'
+    return '<ul class="cards coverage">'+''.join(cards)+'</ul>'+metro_notice(coastal)
 
 
 def reading_guide(index, data):

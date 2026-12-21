@@ -3,6 +3,7 @@ import json
 import shutil
 import guides
 import means
+import metro
 from html import escape
 from pathlib import Path
 from urllib.parse import urlencode
@@ -179,7 +180,9 @@ def build(root=ROOT):
         target.write_text(page)
         pages[path] = canon
 
-    coastal = read(data / "metro-vancouver.json")
+    status = read(data / "status.json")
+    coastal = metro.verified_archive((data / "metro-vancouver.json").read_bytes(), status, read(root / "metro-sites.json"))
+    coastal['retained'] = status.get('metro_retained', False)
     ottawa = read(data / "ottawa.json")
     archives = dict(ottawa=ottawa,metro=coastal)
     slugs = [s['slug'] for collection in archives.values() for s in collection['sites']]

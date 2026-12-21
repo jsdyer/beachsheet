@@ -1,1 +1,1 @@
-{"checked_at":"2026-12-08T19:38:18Z","count":105500,"cities":{"Toronto":{"count":102534,"last_sample_date":"2026-09-16"},"Halifax":{"count":2966,"last_sample_date":"2024-08-28"}}}
+{"checked_at":"2026-12-21T02:35:18Z","count":105500,"cities":{"Toronto":{"count":102534,"last_sample_date":"2026-09-16"},"Halifax":{"count":2966,"last_sample_date":"2024-08-28"}},"metro_error":"HTTP 503","metro_retained":true,"metro_checked_at":"2026-12-08T19:38:18Z","metro_sha256":"308bf0f35b6a2faaadb91eb9c7a50ec73fb250b59edd27b688b2cd5ce4127901"}

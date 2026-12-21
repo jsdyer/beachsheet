@@ -87,7 +87,7 @@ def collect(raw, dest, checked):
 
 
 def main():
-    from metro import collect_metro
+    from metro import stage_metro
     from ottawa import collect_ottawa
     with ThreadPoolExecutor(2) as pool:
         t, h = pool.submit(toronto), pool.submit(halifax)
@@ -97,7 +97,7 @@ def main():
     with tempfile.TemporaryDirectory(dir=ROOT / "web") as work:
         tmp = Path(work) / "data"
         new = collect(raw, tmp, datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
-        collect_metro(tmp,new["checked_at"])
+        stage_metro(tmp,new["checked_at"])
         collect_ottawa(tmp,new["checked_at"])
         from rain import update
         try:

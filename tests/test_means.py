@@ -3,14 +3,62 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+from urllib.error import HTTPError, URLError
 from zipfile import ZipFile
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
 import metro, ottawa
+from guides import metro_notice
 
 
 class Means(unittest.TestCase):
+    def test_metro_transport_failure_keeps_exact_bytes_and_check_time(self):
+        payload = (ROOT/'web/data/metro-vancouver.json').read_bytes()
+        old = json.loads(payload)
+        attempted = '2090-12-21T02:00:00Z'
+        for error in [TimeoutError(), URLError(TimeoutError()), HTTPError('https://example.org',503,'',{},None)]:
+            with self.subTest(error=error), TemporaryDirectory() as folder, patch.object(metro,'retrieve',side_effect=error):
+                dest = Path(folder)
+                metro.write(dest/'status.json', {'checked_at':attempted})
+                with patch('builtins.print') as warning:
+                    metro.stage_metro(dest,attempted)
+                self.assertIn('::warning::Metro Vancouver',warning.call_args.args[0])
+                status = json.loads((dest/'status.json').read_text())
+                self.assertTrue(status['metro_retained'])
+                self.assertEqual(status['checked_at'],attempted)
+                self.assertEqual(status['metro_checked_at'],old['checked'])
+                self.assertEqual(payload,(dest/'metro-vancouver.json').read_bytes())
+                self.assertIn(old['checked'][:10], metro_notice(dict(old,retained=True)))
+                self.assertEqual(metro_notice(old),'')
+                with self.assertRaises(ValueError):
+                    metro.verified_archive(payload+b' ',status,json.loads((ROOT/'metro-sites.json').read_text()))
+                with self.assertRaises(ValueError):
+                    metro.verified_archive(payload,dict(status,metro_retained=False),json.loads((ROOT/'metro-sites.json').read_text()))
+
+    def test_metro_recovery_and_rejected_inputs(self):
+        now='2090-12-21T02:00:00Z'
+        with TemporaryDirectory() as folder:
+            dest=Path(folder)
+            metro.write(dest/'status.json', {'checked_at':now})
+            for error in [ValueError('Missing records'), HTTPError('https://example.org',404,'',{},None)]:
+                with patch.object(metro,'retrieve',side_effect=error), self.assertRaises(type(error)):
+                    metro.stage_metro(dest,now)
+            archive=json.loads((ROOT/'web/data/metro-vancouver.json').read_text())
+            with patch.object(metro,'retrieve',return_value=([],[])), patch.object(metro,'decode',return_value=archive['sites']):
+                metro.stage_metro(dest,now)
+            status = json.loads((dest/'status.json').read_text())
+            self.assertIs(status['metro_retained'],False)
+            self.assertNotIn('metro_error',status)
+            self.assertEqual(status['metro_checked_at'],now)
+            config=json.loads((ROOT/'metro-sites.json').read_text())
+            for sites in [archive['sites'][1:], [dict(archive['sites'][0], rows=[]), *archive['sites'][1:]],
+                          [dict(archive['sites'][0], rows=[['2020-01-01',-1]]), *archive['sites'][1:]]]:
+                with self.assertRaises(ValueError):
+                    metro.verified_archive(json.dumps(dict(archive,sites=sites)).encode(),{'checked_at':archive['checked']},config)
+
     def test_new_tag_and_identity_validation(self):
         tag='LIMS.GMEAN30.NEW-01.ECOLI'
         sites=[dict(tag=tag,name='Future',city='Delta',authority='Fraser Health')]

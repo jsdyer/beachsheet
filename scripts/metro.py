@@ -1,10 +1,12 @@
 """Fetch Metro Vancouver 30-day means and validate complete transfer for both mean archives."""
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
+from hashlib import sha256
 import json
 import math
 import re
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from acquire import fetch
 from refresh import write
@@ -87,5 +89,71 @@ def collect_metro(dest, checked):
     write(dest/'metro-vancouver.json',dict(checked=checked,sites=items))
 
 
+def verified_archive(payload, status, config):
+    """Verify the saved file before using it in a later publication."""
+    archive = json.loads(payload)
+    checked = archive['checked']
+    if any(key.startswith('metro_') for key in status):
+        if (type(status.get('metro_retained')) is not bool or not status.get('metro_sha256')
+                or 'metro_checked_at' not in status or status['metro_retained'] != ('metro_error' in status)
+                or (not status['metro_retained'] and checked < status['checked_at'])):
+            raise ValueError('Inconsistent Metro Vancouver status')
+    if (not re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ', checked)
+            or datetime.fromisoformat(checked) > datetime.now(timezone.utc)
+            or checked != status.get('metro_checked_at', status['checked_at'])):
+        raise ValueError('Metro Vancouver check date disagrees with the saved status')
+    if 'metro_sha256' in status and sha256(payload).hexdigest() != status['metro_sha256']:
+        raise ValueError('Metro Vancouver archive differs from its saved checksum')
+    sites = archive['sites']
+    if not sites or [{k:v for k,v in site.items() if k != 'rows'} for site in sites] != config:
+        raise ValueError('Metro Vancouver archive does not match configured sites')
+    if len({s['tag'] for s in sites}) != len(sites) or len({s['slug'] for s in sites}) != len(sites):
+        raise ValueError('Duplicate Metro Vancouver site')
+    for site in sites:
+        if not site['rows'] or site['authority'] not in NOTICES:
+            raise ValueError('Invalid saved Metro Vancouver site')
+        previous = ''
+        for day, value in site['rows']:
+            if (date.fromisoformat(day).isoformat() != day or not previous < day <= checked[:10]
+                    or type(value) not in (float, int) or not math.isfinite(value) or value < 0):
+                raise ValueError('Invalid saved Metro Vancouver reading')
+            previous = day
+    return archive
+
+
+def stage_metro(dest, checked):
+    """Only an exhausted transient download can use the verified prior capture."""
+    path = dest / 'metro-vancouver.json'
+    status = json.loads((dest/'status.json').read_text())
+    failure = None
+    try:
+        collect_metro(dest, checked)
+    except (TimeoutError, ConnectionError, URLError) as error:
+        if isinstance(error, HTTPError):
+            if error.code not in (408, 429, 500, 502, 503, 504):
+                raise
+            failure = f'HTTP {error.code}'
+        elif isinstance(error, URLError) and not isinstance(error.reason, (TimeoutError, ConnectionError)):
+            raise
+        else:
+            failure = 'connection failure or timeout'
+    if failure:
+        prior = ROOT/'web/data'
+        payload = (prior/path.name).read_bytes()
+        old = json.loads((prior/'status.json').read_text())
+        archive = verified_archive(payload, old, json.loads((ROOT/'metro-sites.json').read_text()))
+        if archive['checked'] > checked:
+            raise ValueError('Future Metro Vancouver source check')
+        path.write_bytes(payload)
+        print(f'::warning::Metro Vancouver {failure}. Keeping the archive checked {archive["checked"]}.')
+        status['metro_error'] = failure
+    else:
+        payload = path.read_bytes()
+        status.pop('metro_error', None)
+    status.update(metro_retained=bool(failure), metro_checked_at=archive['checked'] if failure else checked,
+                  metro_sha256=sha256(payload).hexdigest())
+    write(dest/'status.json', status)
+
+
 if __name__ == '__main__':
-    collect_metro(ROOT/'web/data',datetime.now(timezone.utc).date().isoformat())
+    stage_metro(ROOT/'web/data',datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'))

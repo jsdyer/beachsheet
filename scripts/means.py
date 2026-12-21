@@ -4,7 +4,7 @@ from html import escape as e
 from urllib.parse import urlencode
 import metro
 import ottawa
-from guides import REPORTS
+from guides import REPORTS, metro_notice
 
 COMPARE = 'compare-beaches/'
 NOTICES = {**metro.NOTICES,'Ottawa Public Health':ottawa.NOTICES}
@@ -40,6 +40,8 @@ def listings(archives,prefix):
             groups[s['city']].append(s)
         note = 'sampling-day means' if region=='ottawa' else 'rolling 30-day means'
         parts.append(f'<section id="{region}"><h2>{REGIONS[region]} · {note}</h2><p>{NOTES[region]}</p>')
+        if region == 'metro':
+            parts.append(metro_notice(data))
         for city,sites in sorted(groups.items()):
             if region=='metro':
                 parts.append(f'<h3>{e(city)}</h3>')
@@ -67,7 +69,7 @@ def result(site,region,data):
     end = max(250, value*1.1)
     query = urlencode(dict(region=region,a=key(site),year=day[:4],date=day))
     body = (f'<a href="../#{region}">All {REGIONS[region]} histories</a><h1>{title}</h1><p class="lead">{e(desc)}</p>'
-            f'<section><h2>Last result in this archive</h2><p>{NOTES[region]} Follow posted signs.</p>'
+            f'{metro_notice(data) if is_bc else ""}<section><h2>Last result in this archive</h2><p>{NOTES[region]} Follow posted signs.</p>'
             f'<aside class="sample-context" data-city="{REGIONS[region]}" data-day="{day}">'
             f'<div><strong>Result date · {day}</strong><span>{method.capitalize()} geometric mean</span>'
             f'<small>Source checked {e(data["checked"][:10])} · Current conditions unknown</small></div>'
@@ -121,6 +123,7 @@ def comparison(archives):
     body = f'''<a href="../">All beach histories</a><h1>Compare two beach histories</h1>
 <p class="lead">Did the two sites rise and fall together? Pick a date on the chart or look for the largest difference on a day when both reported a result.</p>
 <aside>Historical readings only. Check current notices and posted signs. Some monitored areas have no swimming beach.</aside>
+{metro_notice(archives['metro'])}
 {pairs('../')}
 <section class="explorer" id="means" hidden>
 <div class="pair-filters"><label>Collection<select id="region"><option value="metro">Metro Vancouver</option><option value="ottawa">Ottawa</option></select></label>
