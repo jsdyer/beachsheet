@@ -133,3 +133,22 @@ aside { background:#fff6d3; border-color:#bd8916; }
 .sample-context a:focus-visible { outline:3px solid #823207; outline-offset:3px; }
 details .row-context td { white-space:normal; text-align:left; }
 details .row-context .sample-context { font-size:.84rem; margin:0; }
+#playas {overflow-wrap:anywhere}
+#playas .retained {color:#773506;background:#fff1d8;padding:.7rem}
+.playas-filter {display:flex;align-items:flex-end;gap:.5rem;flex-wrap:wrap;margin:1rem 0}
+.playas-filter label {flex:1 1 16rem;min-width:0;font-size:1rem}
+.playas-filter :is(button,select) {height:3rem}
+.playas-filter button {flex:1 0 auto}
+#playas figure {margin:1rem 0}
+#locator {display:block;width:100%;background:repeating-linear-gradient(90deg,#073f49 0 8.2%,#19535b 8.2% 8.33%);border-radius:.4rem}
+#locator circle {stroke:#073f49;stroke-width:1.75}
+#locator a:is(:hover,:focus-visible) circle {stroke:#fff;stroke-width:2.5}
+#locator a:focus-visible {outline:2px solid white;outline-offset:3px}
+#playas figcaption,#playas small {font-size:.85rem;color:#405d61}
+#playas #snapshot {font-weight:bold}
+#towers {display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))}
+#towers article {border:1px solid var(--line);border-top:4px solid #006666;padding:1rem;background:var(--paper)}
+#towers article>div {display:grid;grid-template-columns:1fr 1fr;gap:.65rem;margin:.75rem 0;padding:.7rem 0;border-block:1px solid var(--line)}
+#towers strong,#towers small {display:block}
+#towers strong {font-size:1.05rem;line-height:1.25;margin:.4rem 0}
+@media(max-width:480px){.playas-filter label{flex-basis:100%}#towers article{padding:.75rem}}

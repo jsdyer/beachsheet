@@ -1,7 +1,7 @@
 {
   "id": "beachsheet",
   "title": "Beach Sheet",
-  "description": "Compare beach bacteria records in Toronto, Halifax, Ottawa and Metro Vancouver. Explore what changed after rain in Toronto and Halifax.",
+  "description": "Compare beach bacteria records in Toronto, Halifax, Ottawa and Metro Vancouver, explore rainfall patterns or view Montevideo’s lifeguard flag reports.",
   "category": "places",
   "tags": [
     "beach water quality",
@@ -21,7 +21,11 @@
     "False Creek",
     "Metro Vancouver",
     "rain",
-    "precipitation"
+    "precipitation",
+    "Montevideo",
+    "Uruguay",
+    "lifeguard stations",
+    "beach flags"
   ],
   "icon": "map-pin",
   "url": "/beachsheet/",
@@ -30,8 +34,8 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Weekly municipal beach checks and ECCC daily precipitation for Toronto and Halifax. Ottawa uses sampling-day means and Metro Vancouver uses 30-day means.",
-    "cadence": "Weekly",
+    "detail": "Weekly Canadian beach checks and ECCC precipitation for Toronto and Halifax. Montevideo’s daily lifeguard snapshot keeps sea and sanitary flags separate from lab samples.",
+    "cadence": "Weekly samples, daily flags",
     "probes": [
       {
         "label": "Municipal records checked",
@@ -45,6 +49,12 @@
           ],
           "unit": "sample records"
         }
+      },
+      {
+        "label": "Montevideo lifeguard stations checked",
+        "url": "https://coolcode.ca/beachsheet/montevideo/status.json",
+        "path": ["checked_at"],
+        "count_at": {"path": ["count"], "unit": "lifeguard stations"}
       }
     ]
   },
@@ -108,6 +118,10 @@
     {
       "path": "rain/",
       "title": "Compare beach bacteria after wet and dry spells"
+    },
+    {
+      "path": "montevideo/",
+      "title": "Explore Montevideo beach flags by lifeguard station"
     }
   ]
 }

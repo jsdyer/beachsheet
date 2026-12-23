@@ -3,7 +3,6 @@ from datetime import datetime, timezone
 import json
 import math
 import os
-from collections import Counter
 from pathlib import Path
 import re
 import unicodedata
@@ -89,21 +88,6 @@ def expiry(value):
     return None
 
 
-def date_shape(value):
-    if value is None or value == '':
-        return 'absent'
-    if expiry(value):
-        return 'zoned'
-    if type(value) in (float, int):
-        return 'number'
-    if isinstance(value, str):
-        if re.fullmatch(r'\d{4}-\d\d-\d\d[T ]\d\d:\d\d(:\d\d(\.\d+)?)?', value):
-            return 'local format'
-        if re.fullmatch(r'\d\d/\d\d/\d{4}.*', value):
-            return 'slash date'
-    return 'unknown'
-
-
 def normalized(rows, stations=False):
     if not isinstance(rows, list) or not rows:
         raise CollectionError('invalid')
@@ -164,14 +148,7 @@ def collect(env, get, stamp, previous):
         raise CollectionError('invalid')
     headers = {'Authorization': 'Bearer ' + token, 'Accept': 'application/json'}
     directory = normalized(get(Request(BEACHES, headers=headers)))
-    raw = get(Request(BEACHES + '/lifeguardstations', headers=headers))
-    stations = normalized(raw, True)
-    for field in ('healthFlagExpiration', 'safetyFlagExpiration'):
-        print(field, dict(Counter(date_shape(row.get(field)) for row in raw)))
-    codes = [label(row.get('safetyFlag')).casefold() for row in raw]
-    print('Sea flag states', dict(Counter(
-        code if code in ('red', 'green', 'yellow', 'black', 'nodata') else 'unknown' if code else 'absent'
-        for code in codes)))
+    stations = normalized(get(Request(BEACHES + '/lifeguardstations', headers=headers)), True)
     data = group(directory, stations, stamp)
     for key in ('directory', 'stations', 'beach_codes'):
         if len(data[key]) < .75 * len(previous.get(key, [])):

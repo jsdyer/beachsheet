@@ -1,0 +1,41 @@
+<div class="intro">
+  <p class="kicker">Uruguay · Río de la Plata</p>
+  <h1>Montevideo beach flags</h1>
+  <p class="lead">Pick a beach to find lifeguard stations and explore their recorded flags. A green sea flag and a sanitary warning can appear together.</p>
+  <p class="commitments" data-coolcode-commitments>No CoolCode account · No ads · <a href="/about/#our-commitments">How CoolCode works</a></p>
+</div>
+<aside class="sample-context">
+  <div><strong>Daily snapshot · Current conditions unknown</strong>For a swim, follow the flags at the beach and local lifeguards.</div>
+  <a href="https://montevideo.gub.uy/tipo/area-tematica/ambiente/gestion-ambiental/playas/estado-de-playas-de-montevideo">City’s live map ↗</a>
+</aside>
+<section aria-label="Station explorer" class="explorer" id="playas">
+  <noscript>Enable JavaScript to explore the stations or use the city’s live map above.</noscript>
+  <p id="receipt" role="status"></p>
+  <div id="coast" hidden>
+    <div class="playas-filter">
+      <label>Beach, from west to east<select id="beach"></select></label>
+      <button id="previous" type="button">← Previous</button>
+      <button id="next" type="button">Next →</button>
+    </div>
+    <figure>
+      <svg viewBox="0 0 620 146" id="locator" role="group" aria-labelledby="plot-label"></svg>
+      <figcaption id="plot-label"></figcaption>
+    </figure>
+    <div aria-live="polite">
+      <h2 id="beach-name"></h2>
+      <p id="detail"></p>
+    </div>
+    <p id="snapshot"></p>
+    <div id="towers"></div>
+    <div class="actions"><a id="share">Link to this beach</a><a href="data.json">View the snapshot (JSON)</a></div>
+  </div>
+</section>
+<section>
+  <h2>Why two flags?</h2>
+  <p>Wind, waves and currents influence the sea flag. Yellow signals caution and red signals high risk. A separate sanitary flag warns against entering the water for reasons such as cyanobacteria or a spill. Its absence gives no assurance about water quality. Follow the <a href="https://montevideo.gub.uy/tipo/area-tematica/ambiente/gestion-ambiental/playas/banderas-de-prevencion-en-playas">city’s flag guide</a>.</p>
+  <p>These are municipal flag reports. The <a href="../">Canadian sampling histories</a> show laboratory results. This directory cannot establish staffing, a beach closure or when an individual observation was made. Each flag has its own expiry field. A missing or expired report leaves conditions unknown.</p>
+  <h2>Source and method</h2>
+  <p>Intendencia de Montevideo · <a href="https://api.montevideo.gub.uy/apidocs/beaches">Servicio de playas</a> · <a href="https://api.montevideo.gub.uy/condicionesdeuso">Licencia de Datos Abiertos – Uruguay</a>. CoolCode selected and translated fields, grouped station reports by their beach codes and plotted station coordinates. Beach counts use distinct reported codes. The city’s separate directory also lists station names and can differ from these reports. Times use Montevideo local time.</p>
+  <p>Selections stay in this browser unless you share a link. Map links open external sites. A new daily capture replaces the snapshot shown here, so a shared link can show newer reports.</p>
+</section>
+<script type="module" src="../montevideo.mjs"></script>

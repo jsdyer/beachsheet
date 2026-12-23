@@ -85,6 +85,19 @@ class MontevideoTests(unittest.TestCase):
         self.assertEqual((info['count'], info['beaches'], info['unmatched']), (3, 2, 0))
         self.assertEqual(info['directory_matches'], 1)
 
+    def test_real_snapshot_invariants(self):
+        status = json.loads((mv.DEST / 'status.json').read_text())
+        data = json.loads((mv.DEST / 'data.json').read_text())
+        self.assertEqual(mv.receipt(data, status['attempted_at'], status['error']), status)
+        self.assertEqual(sorted(set(s['beach'] for s in data['stations'] if s['beach'])), data['beach_codes'])
+        self.assertEqual(len(set(s['id'] for s in data['stations'])), status['count'])
+        for item in data['stations']:
+            self.assertEqual(item['beach_id'], item['beach'] or None)
+            self.assertIn(item['safety'], (None, 'yellow', 'green', 'red', 'black'))
+            self.assertIn(item['health'], (True, False, None))
+        self.assertEqual(mv.group(data['directory'], [s.copy() for s in data['stations']],
+                                  data['checked_at']), data)
+
     def test_reject_duplicates_missing_and_leaked_fields(self):
         for data in [[], [STATION, STATION], [{'id': 'x', 'name': 'x'}],
                      [dict(STATION, name=AUTH['access_token'])]]:

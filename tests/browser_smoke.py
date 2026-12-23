@@ -3,6 +3,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import os
+import json
 import tempfile
 import threading
 from playwright.sync_api import sync_playwright, expect
@@ -130,6 +131,43 @@ def main():
                 page.screenshot(path=str(ROOT/'browser-checks/rain.png'),full_page=True)
                 page.locator("#probe a").click()
                 expect(page.locator("#place")).to_contain_text("Albro")
+                data = json.loads((ROOT / 'dist/montevideo/data.json').read_text())
+                status = json.loads((ROOT / 'dist/montevideo/status.json').read_text())
+                for width in (390, 1280):
+                    page.set_viewport_size({"width":width,"height":880})
+                    page.goto(url)
+                    page.click('a[href="montevideo/"]')
+                    expect(page.locator('#receipt')).to_contain_text(f"{status['count']} stations")
+                    expect(page.locator('#coast')).to_be_visible()
+                    expect(page.locator('#locator circle')).to_have_count(sum(bool(s['point']) for s in data['stations']))
+                    code = page.input_value('#beach')
+                    rows = [s for s in data['stations'] if s['beach_id']==code]
+                    expect(page.locator('#towers article')).to_have_count(len(rows))
+                    for s in rows:
+                        expect(page.locator('#towers')).to_contain_text(s['id'])
+                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                    page.screenshot(path=str(out/f'montevideo-{width}.png'), full_page=True)
+                    if page.locator('#locator a').count() > 1:
+                        first = page.locator('#locator a:not([aria-current])').first
+                        label = first.get_attribute('aria-label')
+                        first.focus()
+                        page.keyboard.press('Enter')
+                        expect(page.locator('#beach-name')).to_have_text(label)
+                    alternate = next(c for c in data['beach_codes'] if c!=code)
+                    page.select_option('#beach', alternate)
+                    page.reload()
+                    expect(page.locator('#beach')).to_have_value(alternate)
+                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                page.route('**/montevideo/status.json', lambda route: route.fulfill(
+                    json={**status, 'ok':False, 'error':'rejected'}))
+                page.reload()
+                expect(page.locator('#receipt')).to_contain_text('Update failed')
+                expect(page.locator('#coast')).to_be_visible()
+                page.route('**/montevideo/data.json', lambda route: route.fulfill(
+                    json={**data, 'checked_at':'2000-01-01T00:00:00Z'}))
+                page.reload()
+                expect(page.locator('#receipt')).to_contain_text('could not be verified')
+                expect(page.locator('#coast')).to_be_hidden()
                 assert not errors,errors
                 browser.close()
         finally:
