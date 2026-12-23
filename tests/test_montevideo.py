@@ -15,8 +15,8 @@ ENV = dict(zip(mv.KEYS, ('test-client-id', 'test-client-secret')))
 AUTH = {'access_token': 'test-bearer'}
 DAY = '2026-12-23T16:38:00Z'
 TOMORROW = '2026-12-24T16:38:00Z'
-BEACH = {'id': 'b1', 'name': 'Playa Malvín'}
-STATION = dict(id='s1', name='Station one', beach='Malvin', safetyFlag='green',
+BEACH = {'id': 'dda_casillas_playas.1', 'name': 'Station óne'}
+STATION = dict(id='MVD:lifeguardstation:1', name='Station one', beach='malvin', safetyFlag='green',
                healthFlag='true', healthFlagCauseDesc='Cianobacterias',
                healthFlagExpiration='2026-12-23T20:00:00-03:00',
                safetyFlagExpiration='2026-12-23T18:00:00Z',
@@ -50,7 +50,8 @@ class MontevideoTests(unittest.TestCase):
         for r in requests[1:]:
             self.assertEqual(r.headers['Authorization'], 'Bearer test-bearer')
         station, = data['stations']
-        self.assertEqual(station['beach_id'], 'b1')
+        self.assertEqual(station['beach_id'], 'malvin')
+        self.assertEqual(station['directory_id'], BEACH['id'])
         self.assertEqual(station['safety'], 'green')
         self.assertTrue(station['health'])
         self.assertEqual(station['health_until'], '2026-12-23T23:00:00Z')
@@ -61,18 +62,28 @@ class MontevideoTests(unittest.TestCase):
 
     def test_unknowns_and_ambiguous_matches(self):
         stations = [dict(STATION, healthFlag='false', safetyFlag='noData', location={}),
-                    dict(STATION, id='s2', healthFlag=None, safetyFlag='other', beach='New')]
-        beaches = [BEACH, dict(BEACH, id='b2', name='Malvin')]
+                    dict(STATION, id='MVD:lifeguardstation:2', healthFlag=None, safetyFlag='other', beach='New')]
+        beaches = [dict(BEACH, name='Wrong tower'), dict(BEACH, id='b2', name='Malvin')]
         data = mv.collect(ENV, feed(beaches, stations), DAY, {})
         self.assertEqual(data, mv.collect(ENV, feed(beaches[::-1], stations[::-1]), DAY, {}))
         one, two = data['stations']
         for s in (one, two):
-            self.assertIsNone(s['beach_id'])
+            self.assertIsNone(s['directory_id'])
             self.assertIsNone(s['safety'])
             self.assertEqual(s['cause'], '')
         self.assertIsNone(one['point'])
         self.assertIs(one['health'], False)
         self.assertIsNone(two['health'])
+        self.assertEqual(data['beach_codes'], ['New', 'malvin'])
+
+    def test_group_by_codes_even_with_extra_station_or_reused_tower_number(self):
+        station2 = dict(STATION, id='MVD:lifeguardstation:2', name='Other')
+        station3 = dict(STATION, id='MVD:lifeguardstation:3', beach='elsewhere')
+        data = mv.collect(ENV, feed([BEACH, dict(BEACH, id='dda_casillas_playas.2')],
+                                   [STATION, station2, station3]), DAY, {})
+        info = mv.receipt(data, DAY)
+        self.assertEqual((info['count'], info['beaches'], info['unmatched']), (3, 2, 0))
+        self.assertEqual(info['directory_matches'], 1)
 
     def test_reject_duplicates_missing_and_leaked_fields(self):
         for data in [[], [STATION, STATION], [{'id': 'x', 'name': 'x'}],
@@ -80,7 +91,7 @@ class MontevideoTests(unittest.TestCase):
             with self.assertRaises(mv.CollectionError):
                 mv.collect(ENV, feed(stations=data), DAY, {})
         with self.assertRaises(mv.CollectionError):
-            mv.collect(ENV, feed(), DAY, {'beaches': [1, 2]})
+            mv.collect(ENV, feed(), DAY, {'directory': [1, 2]})
 
     def test_sanitized_failure_retains_last_good_data_and_emits_both_receipts(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()) as log:

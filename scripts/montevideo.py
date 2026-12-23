@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 import json
 import math
 import os
+from collections import Counter
 from pathlib import Path
 import re
 import unicodedata
@@ -60,10 +61,9 @@ def label(value, required=False):
 
 
 def identity(text):
-    # The station table names its beach but supplies no beach ID.
+    # A name cross-check prevents a reused station number from forcing a match.
     text = unicodedata.normalize('NFKD', text.casefold())
-    clean = ''.join(c for c in text if not unicodedata.combining(c))
-    return re.sub(r'^playa\s+', '', clean)
+    return ''.join(c for c in text if not unicodedata.combining(c))
 
 
 def point(row):
@@ -87,6 +87,21 @@ def expiry(value):
     except (AttributeError, TypeError, ValueError, OverflowError):
         pass
     return None
+
+
+def date_shape(value):
+    if value is None or value == '':
+        return 'absent'
+    if expiry(value):
+        return 'zoned'
+    if type(value) in (float, int):
+        return 'number'
+    if isinstance(value, str):
+        if re.fullmatch(r'\d{4}-\d\d-\d\d[T ]\d\d:\d\d(:\d\d(\.\d+)?)?', value):
+            return 'local format'
+        if re.fullmatch(r'\d\d/\d\d/\d{4}.*', value):
+            return 'slash date'
+    return 'unknown'
 
 
 def normalized(rows, stations=False):
@@ -119,6 +134,25 @@ def normalized(rows, stations=False):
     return sorted(result.values(), key=lambda row: (row['name'], row['id']))
 
 
+def group(directory, stations, stamp):
+    # Despite its name the /beaches endpoint currently lists casillas (towers).
+    # Always group on the station feed's own beach field, never on a street name.
+    by_id = {row['id']: row for row in directory}
+    for station in stations:
+        match = re.fullmatch(r'MVD:lifeguardstation:(\d+)', station['id'])
+        entry = by_id.get('dda_casillas_playas.' + match[1]) if match else None
+        station['directory_id'] = (entry['id'] if entry and
+            identity(entry['name']) == identity(station['name']) else None)
+        station['beach_id'] = station['beach'] or None
+    codes = sorted({s['beach'] for s in stations if s['beach']})
+    if not codes:
+        raise CollectionError('invalid')
+    return dict(checked_at=stamp, source=SOURCE, provider='Intendencia de Montevideo',
+                dataset='Servicio de playas', licence='Licencia de Datos Abiertos – Uruguay',
+                changes='CoolCode normalized fields, grouped by station beach codes and cross-checked directory IDs and names.',
+                beach_codes=codes, directory=directory, stations=stations)
+
+
 def collect(env, get, stamp, previous):
     cid, secret = (env.get(key, '').strip() for key in KEYS)
     if not cid or not secret:
@@ -129,21 +163,19 @@ def collect(env, get, stamp, previous):
     if not isinstance(token, str) or not token.strip() or any(c.isspace() for c in token):
         raise CollectionError('invalid')
     headers = {'Authorization': 'Bearer ' + token, 'Accept': 'application/json'}
-    beaches = normalized(get(Request(BEACHES, headers=headers)))
-    stations = normalized(get(Request(BEACHES + '/lifeguardstations', headers=headers)), True)
-    names = {}
-    for beach in beaches:
-        names.setdefault(identity(beach['name']), []).append(beach['id'])
-    for station in stations:
-        matches = names.get(identity(station['beach']), [])
-        station['beach_id'] = matches[0] if len(matches) == 1 else None
-    for key, rows in (('beaches', beaches), ('stations', stations)):
-        if len(rows) < .75 * len(previous.get(key, [])):
+    directory = normalized(get(Request(BEACHES, headers=headers)))
+    raw = get(Request(BEACHES + '/lifeguardstations', headers=headers))
+    stations = normalized(raw, True)
+    for field in ('healthFlagExpiration', 'safetyFlagExpiration'):
+        print(field, dict(Counter(date_shape(row.get(field)) for row in raw)))
+    codes = [label(row.get('safetyFlag')).casefold() for row in raw]
+    print('Sea flag states', dict(Counter(
+        code if code in ('red', 'green', 'yellow', 'black', 'nodata') else 'unknown' if code else 'absent'
+        for code in codes)))
+    data = group(directory, stations, stamp)
+    for key in ('directory', 'stations', 'beach_codes'):
+        if len(data[key]) < .75 * len(previous.get(key, [])):
             raise CollectionError('invalid')
-    data = dict(checked_at=stamp, source=SOURCE, provider='Intendencia de Montevideo',
-                dataset='Servicio de playas', licence='Licencia de Datos Abiertos – Uruguay',
-                changes='CoolCode selected and normalized fields and linked stations by beach name.',
-                beaches=beaches, stations=stations)
     encoded = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
     if any(value in encoded for value in (cid, secret, token)):
         raise CollectionError('invalid')
@@ -154,6 +186,14 @@ def health(status):
     result = status.get('error') or ('ok' if status.get('ok') else 'pending')
     return [dict(key=key, status=result, checkedAt=status.get('attempted_at'),
                  lastSuccessAt=status.get('checked_at')) for key in KEYS]
+
+
+def receipt(data, stamp, error=None):
+    stations = data.get('stations', [])
+    return dict(ok=error is None, error=error, attempted_at=stamp, checked_at=data.get('checked_at'),
+                count=len(stations), beaches=len(data.get('beach_codes', [])),
+                unmatched=sum(not s.get('beach_id') for s in stations),
+                directory_matches=sum(bool(s.get('directory_id')) for s in stations))
 
 
 def save(path, data):
@@ -180,16 +220,13 @@ def refresh(dest=DEST, env=os.environ, get=fetch, stamp=None):
     except Exception:
         # Even exception strings can contain provider data or request details.
         error = 'upstream'
-    stations = data.get('stations', [])
-    summary = dict(ok=error is None, error=error, attempted_at=stamp, checked_at=data.get('checked_at'),
-                   count=len(stations), beaches=len(data.get('beaches', [])),
-                   unmatched=sum(s['beach_id'] is None for s in stations))
+    summary = receipt(data, stamp, error)
     save(dest / 'status.json', summary)
     if error:
         print('::error::' + ERRORS[error])
         return 1
-    print(f"Checked {summary['beaches']} beaches and {len(stations)} stations. "
-          f"{summary['unmatched']} stations without a unique beach match.")
+    print(f"Checked {summary['beaches']} beach codes and {summary['count']} stations. "
+          f"{summary['unmatched']} without a beach code, {summary['directory_matches']} cross-matched.")
     return 0
 
 
