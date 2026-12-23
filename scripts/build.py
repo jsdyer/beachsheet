@@ -4,6 +4,7 @@ import shutil
 import guides
 import means
 import metro
+import montevideo
 from html import escape
 from pathlib import Path
 from urllib.parse import urlencode
@@ -160,6 +161,9 @@ def build(root=ROOT):
     if dest.exists():
         shutil.rmtree(dest)
     shutil.copytree(root / "web", dest)
+    flags = dest / 'montevideo/status.json'
+    receipt = montevideo.health(read(flags) if flags.exists() else {})
+    (dest / 'api-health.json').write_text(json.dumps(receipt) + '\n')
     pages = {}
 
     def render(path,title,description,body):
