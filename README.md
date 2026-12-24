@@ -7,6 +7,7 @@ Compare Petrie East Bay and Petrie River in Ottawa, or try the east and west sid
 Change the comparison date to see how old that result is and open the local authority’s notices above the chart. The source check tells you when we checked the file. Current conditions remain unknown here.
 Open After the rain and choose Sunnyside Beach. Compare one and three preceding days at the same wet threshold. Inspect an unusual dot, then open its date for the original samples. A regional weather station may miss local rain.
 Open Montevideo beach flags and choose Pocitos. Compare the sea and sanitary flags at each station in the dated snapshot. The city’s live map and signs at the beach provide current guidance.
+Pick a Nova Scotia beach and guess its rank. In 2023 Martinique ranked third with a count of 12,035. Slide back to see earlier summers. Repeat visitors can count more than once.
 <!-- /coolcode:guide -->
 
 Age uses the calendar date in the beach region, including the calculation date for a Metro Vancouver rolling mean. On an all-dates station chart the newest date on that page sets the age. In After the rain, the bars use the newest matched date and the scatter plot tracks the selected point. If adding a region, include its time zone in `web/status.mjs` and verify local notice links.
@@ -81,3 +82,15 @@ The Tuesday refresh stages all four archives together. In `data/status.json`, `c
 The existing weekly refresh matches named Toronto and Halifax beach samples to daily [ECCC climate observations](https://api.weather.gc.ca/collections/climate-daily). No key. Change climate identifiers and labels in `web/rain-stations.json`. Run `python scripts/rain.py` to rebuild just this comparison, test and publish as above. The API uses CLIMATE_IDENTIFIER, local dates and TOTAL_PRECIPITATION in millimetres. `web/data/rain.json` stores exact queries, source dates, gauge coordinates, and numerical columns. A failed weather download leaves the previous comparison available with its original dates. Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). Credit Environment and Climate Change Canada and municipal providers above.
 
 For each named beach and indicator the median of the numeric results on each sampling date is a single point. Missing, non-detect and censored values are omitted and counted. This can bias the comparisons. Totals use the 1, 2 or 3 preceding local calendar days only. Missing weather days never count as dry. Trace amounts reported as zero stay zero. Dry and wet groups report the median of their daily medians. The interactive scatterplot uses log10(count + 1). Spatial variability, seasons, sampling patterns and other conditions matter. This is an association and cannot support swimming advice. The existing sample and advisory links remain available.
+
+## [Nova Scotia · Lifeguard counts · 2000–2023](https://coolcode.ca/beachsheet/#crowds)
+
+The [Lifeguard Beach Counts file](https://data.novascotia.ca/d/ak4w-ymqm) contains 446 beach-year observations. Contains information licensed under the [Nova Scotia Open Government Licence](https://novascotia.ca/opendata/licence.asp). See the provincial record’s Usage Considerations for the four daily counts and retained maximum. Historical counts reflect activity at participating beaches. Coverage varies, repeat visitors can count more than once and the figures offer no information on present swimming conditions. Rank equals one plus the number of higher counts in the same year. Missing years are gaps.
+
+Check this file annually for additional seasons and confirm coverage before adding them. This view is independent of sample and flag refreshes.
+
+Original [publisher record](https://data.novascotia.ca/d/ak4w-ymqm) and [download](https://data.novascotia.ca/api/v3/views/ak4w-ymqm/export.csv). This is a separate, reviewed edition, with no change to the primary tool's refresh cadence. Selections stay in this tab unless you share the generated link.
+
+### Expand or customize the crowds view
+
+Run `python3 scripts/crowds.py` or pass a saved download as the first argument. For a new edition, review the fields, coverage, publication terms, and methodology. Pin a newly reviewed SHA-256, captured date and expected row count in `scripts/crowds.json` and adjust its defaults if desired. Rerun the importer and keep prior files. Update the dated URL in `web/crowds.mjs`, the linked HTML and guide, then check the anchors in `tests/test_crowds.py`. Use the normal test, build, browser and main-branch Pages steps before resyncing the CoolCode guide and manifest.

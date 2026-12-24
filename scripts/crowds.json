@@ -1,0 +1,10 @@
+{
+  "captured": "2026-12-24",
+  "source": "https://data.novascotia.ca/d/ak4w-ymqm",
+  "file": "https://data.novascotia.ca/api/v3/views/ak4w-ymqm/export.csv",
+  "sha256": "f0957b05e40f115823b1f3794deff9f49a948c2ca5c894ac23d00812e5c69649",
+  "expected": 446,
+  "defaults": {
+    "beach": "Martinique"
+  }
+}

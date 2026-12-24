@@ -1,7 +1,7 @@
 {
   "id": "beachsheet",
   "title": "Beach Sheet",
-  "description": "Compare beach bacteria records in Toronto, Halifax, Ottawa and Metro Vancouver, explore rainfall patterns or view Montevideo’s lifeguard flag reports.",
+  "description": "Compare Canadian beach bacteria records, explore rainfall, rank Nova Scotia beach crowds or read Montevideo’s lifeguard flags.",
   "category": "places",
   "tags": [
     "beach water quality",
@@ -25,7 +25,11 @@
     "Montevideo",
     "Uruguay",
     "lifeguard stations",
-    "beach flags"
+    "beach flags",
+    "Nova Scotia beach counts",
+    "Rainbow Haven",
+    "Martinique",
+    "beach attendance"
   ],
   "icon": "map-pin",
   "url": "/beachsheet/",
@@ -34,7 +38,7 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Weekly Canadian beach checks and ECCC precipitation for Toronto and Halifax. Montevideo’s daily lifeguard snapshot keeps sea and sanitary flags separate from lab samples.",
+    "detail": "Canadian municipal sampling, ECCC rainfall, Nova Scotia lifeguard counts through 2023 and Montevideo beach flags.",
     "cadence": "Weekly samples, daily flags",
     "probes": [
       {
@@ -53,8 +57,15 @@
       {
         "label": "Montevideo lifeguard stations checked",
         "url": "https://coolcode.ca/beachsheet/montevideo/status.json",
-        "path": ["checked_at"],
-        "count_at": {"path": ["count"], "unit": "lifeguard stations"}
+        "path": [
+          "checked_at"
+        ],
+        "count_at": {
+          "path": [
+            "count"
+          ],
+          "unit": "lifeguard stations"
+        }
       }
     ]
   },

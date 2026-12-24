@@ -1,0 +1,35 @@
+<section id="crowds" aria-labelledby="crowds-title">
+  <span class="study-byline">Nova Scotia · Lifeguard counts · 2000–2023</span>
+  <h2 id="crowds-title">Which beach drew the biggest crowd?</h2>
+  <svg class="shore" preserveAspectRatio="xMidYMid slice" viewBox="0 0 720 90" aria-hidden="true">
+    <circle cx="450" cy="65" r="59" fill="#ffb54e"/>
+    <path fill="#069390" d="M0 44H720V90H0Z"/>
+    <path fill="#5dcaca" d="M0 53Q50 65 135 51T283 53T425 55T585 55T720 53V90H0Z"/>
+    <path fill="#fff2ca" stroke="#fff" stroke-width="4" d="M-5 74Q154 45 303 72T548 73T725 60V96H-5Z"/>
+    <g transform="translate(125 10) rotate(-15 0 35)" stroke="#173948" stroke-width="3"><path d="M0 1V70"/><path fill="#fa7950" d="M-53 28Q0 -22 53 28Z"/><path fill="#fff" d="M-22 28Q0 -22 22 28Z"/></g>
+    <path d="M297 13q6 -7 13 0q8 -7 13 0M550 22q10 -9 16 0q10 -8 17 0" stroke="#123849" stroke-width="3" fill="none"/>
+  </svg>
+  <p>Pick your beach. Where did it rank among the beaches counted that summer? Each day lifeguards kept the highest of four counts. A regular visitor could count again the next day.</p>
+  <div class="shore-controls">
+    <label>Favourite beach<select id="crowds-pick"></select></label>
+    <label>Summer<select id="crowds-year"></select></label>
+    <label>Your guess<select id="crowds-rank"></select></label>
+    <button id="crowds-reveal">Reveal the standings</button>
+  </div>
+  <p role="status" id="crowds-answer"></p>
+  <div id="crowds-show" hidden>
+    <div class="shore-controls"><button id="crowds-prev" aria-label="Previous summer">←</button>
+      <label>Slide through summers · <span id="crowds-season"></span><input id="crowds-time" type="range" min="0" step="1"></label>
+      <button id="crowds-next" aria-label="Next summer">→</button></div>
+    <div class="shore-board">
+      <div><h3 id="crowds-boardtitle">Beach standings</h3><p>Tap a beach to follow it.</p><div id="crowds-board"></div></div>
+      <div><h3 id="crowds-historytitle">Season counts</h3><p>Tap a year to see its standings.</p><div id="crowds-history"></div></div>
+    </div>
+    <p>Each column starts at zero and scales to its own largest count. A dash marks an unreported season. Rank compares only beaches with a count that year.</p>
+  </div>
+  <p id="crowds-record"></p>
+  <p><a href="https://data.novascotia.ca/api/v3/views/ak4w-ymqm/export.csv">Lifeguard Beach Counts CSV</a> · Match Beach and Year to Count. Row numbers include the header. For swimming today, check local notices and signs.</p>
+  <p id="crowds-error" role="alert" hidden></p>
+  <div class="study-foot"><a id="crowds-link" href="#crowds">Link to this view</a> · <a href="https://data.novascotia.ca/d/ak4w-ymqm">Province of Nova Scotia source</a> · <a href="./crowds-2026-12-24.json">Local data (JSON)</a> · Captured 24 Dec 2026</div>
+  <noscript><p>Enable JavaScript to play. Pick a Nova Scotia beach and guess its rank. In 2023 Martinique ranked third with a count of 12,035. Slide back to see earlier summers. Repeat visitors can count more than once.</p></noscript>
+</section>

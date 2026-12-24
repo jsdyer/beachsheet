@@ -129,7 +129,7 @@ def home(index, profiles, data, coastal_links, coastal, ottawa):
     fields = "".join(f'<label for="{k}">{label}<select id="{k}">{choices(options,val)}</select></label>' for k,label,options,val in controls)
     return ('<div class="intro"><p class="kicker">Canadian beach archives</p><h1>Beach water quality history</h1><p class="lead">Explore bacteria counts by beach, station and sampling date. '
             'For swimming today, check local notices and signs at the beach.</p>'+COMMITMENTS+'</div>'
-            '<p class="rain-tabs"><strong>All collections</strong> · <a href="results/compare-beaches/">Compare two sites</a> · <a href="rain/">After the rain</a> · <a href="montevideo/">Montevideo beach flags</a></p>'
+            '<p class="rain-tabs"><strong>All collections</strong> · <a href="results/compare-beaches/">Compare two sites</a> · <a href="rain/">After the rain</a> · <a href="montevideo/">Montevideo beach flags</a> · <a class="study-jump" href="#crowds">Beach crowds ↓</a></p>'
             '<h2>Choose a collection</h2><p>Each date is the latest measurement anywhere in that archive. Individual beaches may have older readings.</p>'+guides.coverage(index,coastal,'results/',ottawa)+
             '<h3>Compare two sites in Ottawa or Metro Vancouver</h3>'+means.pairs('results/')+
             '<p><a href="results/compare-beaches/">Choose any two sites in the same collection →</a> · <a href="#coast">All site histories</a></p>'+
@@ -173,11 +173,17 @@ def build(root=ROOT):
                                     f'<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(description)}">')
         page = template.replace("[[title]]",e(title)).replace("[[description]]",e(description)).replace("[[root]]",up).replace("[[metadata]]",meta).replace("[[body]]",body)
         if not path:
+            page = page.replace('</head>', '<link rel="stylesheet" href="./crowds.css"><script type="module" src="./crowds.mjs"></script></head>')
             datasets = [{"@type":"Dataset","@id":s["source"],"url":s["source"],"name":s["dataset"],
                          "description":f'Municipal beach water sampling data in {city}.',
                          "license":s["license"],"creator":{"@type":"Organization","name":s["publisher"]},
                          "temporalCoverage":s["first"]+"/"+s["last"]} for city,s in index["cities"].items()]
             datasets.extend(means.dataset(region,archive) for region,archive in archives.items())
+            datasets.append({"@type":"Dataset", "name":"Nova Scotia Lifeguard Beach Counts",
+                             "@id":BASE+"#crowds", "url":"https://data.novascotia.ca/d/ak4w-ymqm",
+                             "description":"Historical lifeguard counts by beach and year.",
+                             "temporalCoverage":"2000/2023", "license":"https://novascotia.ca/opendata/licence.asp",
+                             "creator":{"@type":"Organization","name":"Province of Nova Scotia"}})
             page = add_search_metadata(page,tool,category="ReferenceApplication",datasets=datasets)
         target = dest / path / "index.html"
         target.parent.mkdir(parents=True,exist_ok=True)
@@ -193,7 +199,7 @@ def build(root=ROOT):
     if len(slugs)!=len(set(slugs)) or set(slugs) & {p['path'] for p in profiles}:
         raise ValueError('Repeated beach history path')
     render("", "Beach water quality history in Ottawa, Metro Vancouver, Toronto and Halifax", tool["description"],
-           home(index,profiles,data,means.listings(archives,"results/"),coastal,ottawa))
+           home(index,profiles,data,means.listings(archives,"results/"),coastal,ottawa) + (root / "scripts/crowds.html").read_text())
     render("rain/","Beach bacteria after rain in Halifax and Toronto",
            "Compare historical measurements after dry and wet weather by beach, indicator and season.",
            (root/"scripts/rain.html").read_text())
