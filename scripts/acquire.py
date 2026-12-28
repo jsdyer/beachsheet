@@ -3,10 +3,14 @@ import csv
 import io
 import json
 import time
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from sources import HRM_LAYER, TOR_PACKAGE, TORONTO
+
+
+TRANSIENT_HTTP = {408, 500, 502, 503, 504, 522, 524}
 
 
 def fetch(url):
@@ -19,10 +23,16 @@ def fetch(url):
                 if length and len(raw) != int(length):
                     raise ValueError("Incomplete response from " + url)
                 return raw
-        except (OSError, ValueError):
+        except (OSError, ValueError) as error:
+            if isinstance(error, HTTPError) and (
+                error.code not in TRANSIENT_HTTP
+                or (error.headers and error.headers.get("Retry-After") is not None)
+            ):
+                raise
             if attempt == 2:
                 raise
-            time.sleep(2 ** attempt)
+            # Let a busy gateway recover without increasing request volume.
+            time.sleep((10, 30)[attempt])
 
 
 def toronto():

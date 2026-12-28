@@ -10,16 +10,32 @@ from zipfile import ZipFile
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'scripts'))
-import metro, ottawa
+import acquire, metro, ottawa
 from guides import metro_notice
 
 
 class Means(unittest.TestCase):
+    def test_gateway_backoff_and_publisher_limits(self):
+        for code, headers in [(403, {}), (404, {}), (429, {}), (503, {'Retry-After': '300'})]:
+            error = HTTPError(metro.SITES, code, '', headers, None)
+            with self.subTest(code=code), patch.object(acquire, 'urlopen', side_effect=error) as get, \
+                    patch.object(acquire.time, 'sleep') as sleep, self.assertRaises(HTTPError):
+                acquire.fetch(metro.SITES)
+            self.assertEqual(get.call_count, 1)
+            sleep.assert_not_called()
+        failures = [TimeoutError(), HTTPError(metro.SITES, 503, '', {}, None), TimeoutError()]
+        with patch.object(acquire, 'urlopen', side_effect=failures) as get, \
+                patch.object(acquire.time, 'sleep') as sleep, self.assertRaises(TimeoutError):
+            acquire.fetch(metro.SITES)
+        self.assertEqual(get.call_count, 3)
+        self.assertEqual([item.args[0] for item in sleep.call_args_list], [10, 30])
+
     def test_metro_transport_failure_keeps_exact_bytes_and_check_time(self):
         payload = (ROOT/'web/data/metro-vancouver.json').read_bytes()
         old = json.loads(payload)
         attempted = '2090-12-21T02:00:00Z'
-        for error in [TimeoutError(), URLError(TimeoutError()), HTTPError('https://example.org',503,'',{},None)]:
+        for error in [TimeoutError(), URLError(TimeoutError()),
+                      *[HTTPError(metro.SITES,code,'',{},None) for code in (429,503,522,524)]]:
             with self.subTest(error=error), TemporaryDirectory() as folder, patch.object(metro,'retrieve',side_effect=error):
                 dest = Path(folder)
                 metro.write(dest/'status.json', {'checked_at':attempted})

@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
-from acquire import fetch
+from acquire import TRANSIENT_HTTP, fetch
 from refresh import write
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -130,7 +130,7 @@ def stage_metro(dest, checked):
         collect_metro(dest, checked)
     except (TimeoutError, ConnectionError, URLError) as error:
         if isinstance(error, HTTPError):
-            if error.code not in (408, 429, 500, 502, 503, 504):
+            if error.code != 429 and error.code not in TRANSIENT_HTTP:
                 raise
             failure = f'HTTP {error.code}'
         elif isinstance(error, URLError) and not isinstance(error.reason, (TimeoutError, ConnectionError)):
