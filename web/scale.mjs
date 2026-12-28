@@ -28,7 +28,7 @@ export function chart(target, rows, beach, day, limits, {city, checked, notice})
     }
     const pct = n => (100*n/end)+'%';
     box.style.setProperty('--line-at',pct(ref));
-    box.append(el('p','The vertical mark is Health Canada’s single-sample reference of '+ref+'. Lower counts generally suggest less evidence of fecal contamination.'));
+    box.append(el('p','Health Canada single-sample line · '+ref));
     const axis = el('div',undefined,'axis');
     axis.append(el('span','0'),el('strong',String(ref)),el('span',end.toLocaleString('en-CA')));
     // When a very large value puts the reference near zero, keep the
@@ -54,6 +54,7 @@ export function chart(target, rows, beach, day, limits, {city, checked, notice})
     const summary = count ? above+' of '+count+' exact reading'+(count===1?'':'s')+' above '+ref+'.'
       : 'No exact readings to compare.';
     box.append(el('p',summary,'verdict'));
+    box.append(el('p','Lower counts generally suggest less evidence of fecal contamination.'));
     if (items.length > count) box.append(el('p','Striped rows have no exact count to plot. A blank or non-detect does not establish zero.'));
     box.append(el('p','Historical samples only. Check local notices and signs before swimming.','warning'));
     target.append(box);

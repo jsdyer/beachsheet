@@ -5,12 +5,30 @@ import unittest
 from pathlib import Path
 from xml.etree import ElementTree as ET
 sys.path.insert(0,str(Path(__file__).resolve().parents[1] / "scripts"))
-from build import ROOT, build
+from build import ROOT, build, finder
 from guides import REPORTS, coverage
 from refresh import collect, UNNAMED
 
 
 class ArchiveTests(unittest.TestCase):
+    def test_search_indexes_new_stations_and_uses_last_reported_site_date(self):
+        index = {'beaches': {
+            'x': dict(name='Park', city='Toronto', last_reported='2025-06-02'),
+            'new': dict(name='Lake & Shore', city='Halifax', last_reported=None)
+        }}
+        coast = {'sites': [dict(name='Bay', city='City of Surrey', slug='bay-history',
+                                rows=[['2026-07-01', 2], ['2026-07-09', None]])]}
+        html = finder(index, [dict(key='x', path='park')], coast, {'sites': []}, '../')
+        self.assertEqual(html.count('<li>'), 3)
+        self.assertIn('../results/park/', html)
+        self.assertIn('../?beach=new#stations', html)
+        self.assertIn('Lake &amp; Shore', html)
+        self.assertIn('No reported value', html)
+        self.assertIn('../results/bay-history/', html)
+        self.assertIn('Surrey · Metro Vancouver', html)
+        self.assertIn('2026-07-01', html)
+        self.assertNotIn('2026-07-09', html)
+
     def test_new_beach_preserves_bounds_and_unknown_location(self):
         row = dict(SAMPLING_DATE="2024-07-01", BEACH_NAME=None, BEACH_SAMPLE_NAME="NEW A", PARAMETER="Enterococci", UNITS="CFU/100mL", REPORT_VALUE=">500", REPORTABLE_DETECTION_LIMIT=1)
         with tempfile.TemporaryDirectory() as tmp:

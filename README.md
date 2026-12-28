@@ -1,6 +1,8 @@
 # Beach Sheet
 
-Look up historical bacterial indicator measurements at beaches in Ottawa, Metro Vancouver, Toronto and Halifax. Choose a municipality, beach, sampling season, day and station, or read a saved beach history. The web tool opens on the most recent date with a reported result at Marie Curtis Park East Beach. The share link restores the selected filters. The [Montevideo explorer](https://coolcode.ca/beachsheet/montevideo/) shows separate municipal flag reports for Uruguay.
+Type a beach or city on the home page or in [Beach histories](https://coolcode.ca/beachsheet/results/). Search runs locally over the published archive for Ottawa, Metro Vancouver, Toronto and Halifax. Select a match to open its dated history or station samples. Press Enter to open a single match. For current swimming conditions, check local notices and signs at the beach.
+
+The home page starts with the last reported samples at Marie Curtis Park East Beach. Open **Change beach, date or station** for the municipality, beach, sampling season, day and station filters. The share link restores those selections. The [Montevideo explorer](https://coolcode.ca/beachsheet/montevideo/) shows separate municipal flag reports for Uruguay.
 
 <!-- coolcode:guide -->
 Compare Petrie East Bay and Petrie River in Ottawa, or try the east and west sides of White Rock. Pick a point, find the largest difference on a shared date and open the original beach histories. Ottawa combines samples from one day. Metro Vancouver combines 30 days. Toronto and Halifax show individual stations instead. Check current local notices and signs before swimming.

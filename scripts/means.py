@@ -68,8 +68,8 @@ def result(site,region,data):
     high = 'above' if value>200 else 'at' if value==200 else 'below'
     end = max(250, value*1.1)
     query = urlencode(dict(region=region,a=key(site),year=day[:4],date=day))
-    body = (f'<a href="../#{region}">All {REGIONS[region]} histories</a><h1>{title}</h1><p class="lead">{e(desc)}</p>'
-            f'{metro_notice(data) if is_bc else ""}<section><h2>Last result in this archive</h2><p>{NOTES[region]} Follow posted signs.</p>'
+    body = (f'<article class="beach-record"><p class="breadcrumb"><a href="../#{region}">All {REGIONS[region]} histories</a> / {e(site["city"])}</p><h1>{name}</h1>'
+            f'{metro_notice(data) if is_bc else ""}<section class="current"><h2>Last result in this archive</h2>'
             f'<aside class="sample-context" data-city="{REGIONS[region]}" data-day="{day}">'
             f'<div><strong>Result date · {day}</strong><span>{method.capitalize()} geometric mean</span>'
             f'<small>Source checked {e(data["checked"][:10])} · Current conditions unknown</small></div>'
@@ -80,7 +80,8 @@ def result(site,region,data):
             f'<strong class="value">{value:,.1f}</strong></div><p class="verdict">This mean was {high} the reference line of 200.</p>'
             f'<p>The <a href="{ref_url}">{authority} geometric mean reference</a> gives context across years. '
             'A result alone cannot tell you whether swimming is allowed or safe.</p></figure>'
-            f'<a class="action" href="../{COMPARE}?{e(query)}">Chart this site against another →</a>'
+            f'<a class="action" href="../{COMPARE}?{e(query)}">Compare with another site →</a>'
+            f'<p>{e(desc)}</p><p>{NOTES[region]} Follow posted signs.</p>'
             '<p><a href="../reading-beach-samples/">How does this differ from a single sample?</a></p></section>'
             '<section><h2>Results by year</h2><p>Open a year to see the reported dates. A dash means no numeric result. Values are rounded to one decimal.</p>')
     for year in sorted({d[:4] for d,v in site['rows']},reverse=True):
@@ -100,7 +101,7 @@ def result(site,region,data):
                   f'<a href="{ottawa.LICENCE}">Open Data Licence – City of Ottawa</a>.')
     body += (f'</section><section><h2>Source and coverage</h2><p>{source} Source checked {e(data["checked"][:10])}.</p>'
              '<p><a href="../">Other beach histories</a> · <a href="/ask/#beach-samples">How do I read a beach water result?</a></p></section>'
-             '<script type="module" src="../../open-row.mjs"></script>')
+             '</article><script type="module" src="../../open-row.mjs"></script>')
     return title,desc,body
 
 
@@ -121,10 +122,8 @@ def comparison(archives):
         if day not in by_key[a] or day not in by_key[b]:
             raise ValueError(f'Check comparison example {a} and {b} on {day}')
     body = f'''<a href="../">All beach histories</a><h1>Compare two beach histories</h1>
-<p class="lead">Did the two sites rise and fall together? Pick a date on the chart or look for the largest difference on a day when both reported a result.</p>
 <aside>Historical readings only. Check current notices and posted signs. Some monitored areas have no swimming beach.</aside>
 {metro_notice(archives['metro'])}
-{pairs('../')}
 <section class="explorer" id="means" hidden>
 <div class="pair-filters"><label>Collection<select id="region"><option value="metro">Metro Vancouver</option><option value="ottawa">Ottawa</option></select></label>
 <label>First site<select id="a"></select></label><label>Second site<select id="b"></select></label><label>Year<select id="year"></select></label></div>
@@ -133,6 +132,8 @@ def comparison(archives):
 <p id="difference" role="status"></p></div>
 <p id="method"></p><p id="checked"></p><details><summary>Read all dates in a table</summary><div class="tablewrap"><table id="values"></table></div></details>
 </section><p id="loading" role="status" hidden>Loading the comparison…</p><noscript>Open either collection below to read each dated series without JavaScript.</noscript>
+<p>Pick a date on the chart or look for the largest difference on a day when both reported a result.</p>
+{pairs('../')}
 <h2>Why keep the collections separate?</h2>
 <p>Ottawa combines samples from a single day. Metro Vancouver combines measurements across 30 days. Both use a geometric mean, which limits the influence of an unusually high count. The different time windows make a direct comparison misleading.</p>
 <p>Lines join nearby observations to help trace the pattern. Dots mark actual reports. A dash in the table means a value is unavailable. The largest difference uses only dates with two values and compares the original figures before rounding. If dates tie, it shows the latest.</p>

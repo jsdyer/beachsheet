@@ -60,7 +60,11 @@ function render() {
   }));
   const n = result.length;
   const missing = result.filter(r => r[4] === null).length;
-  get('summary').textContent = n ? `${n.toLocaleString()} sample record${n === 1 ? '' : 's'} · ${missing} without a result · showing ${offset+1}–${offset+visible.length}` : 'No sample at this station on the selected date. Choose another date or all stations.';
+  const absent = missing ? ` · ${missing} without a result` : '';
+  const example = key === fallback && !get('station-options').open && !location.search;
+  get('summary').textContent = n
+    ? `${example ? 'Example · ' : ''}${city} · showing ${offset+1}–${offset+visible.length} of ${n.toLocaleString()}${absent}`
+    : 'No sample at this station on the selected date. Choose another date or all stations.';
   get('prev').hidden = offset < size;
   get('next').hidden = offset + size >= n;
   const qs = new URLSearchParams({beach:get('beach').value,year:get('year').value,date:day});
@@ -123,7 +127,10 @@ try {
   const beach = Object.hasOwn(index.beaches, preset.beach) ? preset.beach : fallback;
   options('city', Object.keys(index.cities).map(c => [c,c]), index.beaches[beach].city);
   await load('city',{...preset,beach});
-  if (location.hash === '#scale') get('browse').scrollIntoView();
+  if (preset.beach || preset.year || preset.date || preset.station || location.hash === '#stations') {
+    get('station-options').open = true;
+  }
+  if (location.hash === '#scale') get('scale').scrollIntoView();
   for (const id of ['city','beach','year']) get(id).addEventListener('change', () => load(id));
   for (const id of ['date','station']) get(id).addEventListener('change', () => {offset = 0; render();});
   get('prev').addEventListener('click', () => {offset -= size; render();});

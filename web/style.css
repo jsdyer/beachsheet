@@ -152,3 +152,59 @@ details .row-context .sample-context { font-size:.84rem; margin:0; }
 #towers strong,#towers small {display:block}
 #towers strong {font-size:1.05rem;line-height:1.25;margin:.4rem 0}
 @media(max-width:480px){.playas-filter label{flex-basis:100%}#towers article{padding:.75rem}}
+
+/* The same local lookup opens a station, a beach history or a site mean. */
+nav {min-height:3.5rem;gap:.35rem}
+.brand img {height:2.1rem;width:2.1rem}
+main {padding-top:1rem}
+h1,.intro h1 {font-size:clamp(1.72rem,4.3vw,2.85rem);max-width:none;line-height:1.08}
+.intro {padding-block:1rem;margin-bottom:.8rem}
+.intro .lead {font-size:1rem;line-height:1.4}
+.home .lead {font-size:.92rem;margin:.65rem 0 .32rem}
+#find {margin:.65rem 0;max-width:39rem}
+#find label {font-size:1rem;margin-bottom:.25rem}
+.lookup {display:flex;gap:.4rem}
+.lookup input {flex:1 1 auto;min-width:0;width:100%;padding:.55rem .7rem;border-radius:.4rem;border:1px solid #477683;font:inherit;color:var(--ink)}
+.lookup input:focus-visible {outline:3px solid #005567;outline-offset:1px}
+.lookup button {padding-inline:1.1rem;color:#fff;background:var(--ink);border-color:var(--ink)}
+.lookup button:hover {background:var(--sea)}
+#beach-total {font-weight:650;font-size:.9rem;margin:.65rem 0 .4rem}
+#beach-matches ul {list-style:none;margin:0;padding:0}
+#beach-matches li {margin:0}
+#beach-matches a {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 .4rem;align-items:center;line-height:1.36;padding:.55rem .75rem;background:white;border-bottom:1px solid var(--line);text-decoration:none;overflow-wrap:anywhere}
+#beach-matches a:is(:focus,:hover) {background:#fff4c9;position:relative}
+#beach-matches a strong {text-decoration:underline;text-underline-offset:.15em}
+#beach-matches a span {color:#344d55;font-size:.86rem;grid-column:1}
+#beach-matches a small {grid-column:2;grid-row:1/3;font-variant-numeric:tabular-nums}
+#beach-more {margin-top:.6rem}
+#stations,#playas,#rainfall,#means {margin-top:.8rem}
+#station-options summary {font-weight:700;text-decoration:underline;text-underline-offset:.17em;color:#005a72;min-height:44px}
+#station-options select {min-height:44px;font-size:1rem}
+#place {margin-bottom:0;font-size:clamp(1.2rem,3.1vw,1.75rem)}
+#summary {font-size:.9rem;color:#34535d}
+.beach-record .current {margin-top:.5rem}
+.beach-record .current h2 {font-size:1rem;letter-spacing:0}
+.beach-record .action {display:inline-block;background:#d7f1f4;padding:.65rem .9rem;border-radius:.4rem;margin-bottom:.6rem}
+.beach-record .panel,.beach-record .sample-context,#stations .sample-context,#stations .panel {margin:.65rem 0}
+/* The heading and context above each figure already give its name and date.
+   Keep them on the chart when a shared link jumps straight to it. */
+.beach-record .panel figcaption, #stations #scale:not(:target) .panel figcaption, :is(#stations,.beach-record) .panel .stamp {
+  position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden;
+}
+#stations #scale:target .panel figcaption {font-size:1.2rem}
+.beach-record .panel .value {font-size:1.15rem}
+.beach-record .panel .unit,#stations .panel .unit {margin-top:.15rem}
+@media(max-width:600px) {
+  nav {font-size:.82rem}
+  .brand {gap:.35rem;font-size:.98rem}
+  nav div {gap:.55rem}
+  .brand img {height:1.7rem;width:1.7rem}
+  .intro {padding:.85rem}
+  .home .commitments {font-size:.8rem}
+  .sample-context {padding:.6rem .8rem;line-height:1.42}
+  .sample-context a {padding:.65rem .7rem}
+  #means .pair-filters {grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:.7rem}
+  #means .pair-filters label:nth-child(2),#means .pair-filters label:nth-child(3) {grid-column:span 2}
+  #means .pair-filters label:last-child {grid-row:1;grid-column:2}
+  #means #heading {font-size:1.25rem}
+}
