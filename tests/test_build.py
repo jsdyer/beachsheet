@@ -5,20 +5,33 @@ import unittest
 from pathlib import Path
 from xml.etree import ElementTree as ET
 sys.path.insert(0,str(Path(__file__).resolve().parents[1] / "scripts"))
-from build import ROOT, build, finder
+from build import ROOT, build, finder, station_preview
 from guides import REPORTS, coverage
 from refresh import collect, UNNAMED
 
 
 class ArchiveTests(unittest.TestCase):
     def test_search_indexes_new_stations_and_uses_last_reported_site_date(self):
-        index = {'beaches': {
+        index = {'cities': {city: {'advisory': 'https://example.org/' + city}
+                            for city in ['Toronto', 'Halifax']}, 'beaches': {
             'x': dict(name='Park', city='Toronto', last_reported='2025-06-02'),
             'new': dict(name='Lake & Shore', city='Halifax', last_reported=None)
         }}
-        coast = {'sites': [dict(name='Bay', city='City of Surrey', slug='bay-history',
+        coast = {'sites': [dict(name='Bay', city='City of Surrey', slug='bay-history', authority='Fraser Health',
                                 rows=[['2026-07-01', 2], ['2026-07-09', None]])]}
-        html = finder(index, [dict(key='x', path='park')], coast, {'sites': []}, '../')
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp)
+            (dest / 'x').mkdir()
+            (dest / 'x/2025.json').write_text(json.dumps([
+                ['2025-06-01','A','E. coli','CFU/100 mL','888',None],
+                ['2025-06-02','A','E. coli','CFU/100 mL','9',None],
+                ['2025-06-02','B','E. coli','CFU/100 mL','10',None],
+            ]))
+            html = finder(index, [dict(key='x', path='park')], coast, {'sites': []}, dest, '../')
+        self.assertIn('E. coli · 9–10 CFU/100 mL · 2 samples', html)
+        self.assertNotIn('888', html)
+        self.assertIn('2.0 MPN/100 mL (30-day geometric mean)', html)
+        self.assertIn('data-notices="https://example.org/Toronto"', html)
         self.assertEqual(html.count('<li>'), 3)
         self.assertIn('../results/park/', html)
         self.assertIn('../?beach=new#stations', html)
@@ -28,6 +41,16 @@ class ArchiveTests(unittest.TestCase):
         self.assertIn('Surrey · Metro Vancouver', html)
         self.assertIn('2026-07-01', html)
         self.assertNotIn('2026-07-09', html)
+
+    def test_preview_never_turns_non_detects_bounds_or_blanks_into_counts(self):
+        rows = [['2025-06-01', label, 'Enterococci', 'CFU/100 mL', result, 5]
+                for label, result in [('A', 'ND'), ('B', '>500'), ('C', None), ('D', '20')]]
+        self.assertEqual(station_preview(rows),
+                         'Enterococci · ND (limit 5), >500, No result recorded, 20 CFU/100 mL · 4 samples')
+        rows[0][2] = 'E. coli'
+        self.assertEqual(station_preview(rows), 'See readings by indicator and unit')
+        rows[0][2:4] = ['Enterococci', 'MPN/100 mL']
+        self.assertEqual(station_preview(rows), 'See readings by indicator and unit')
 
     def test_new_beach_preserves_bounds_and_unknown_location(self):
         row = dict(SAMPLING_DATE="2024-07-01", BEACH_NAME=None, BEACH_SAMPLE_NAME="NEW A", PARAMETER="Enterococci", UNITS="CFU/100mL", REPORT_VALUE=">500", REPORTABLE_DETECTION_LIMIT=1)

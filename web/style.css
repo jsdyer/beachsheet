@@ -20,8 +20,8 @@ button:disabled{opacity:.5;cursor:default}.panel{--name:9rem;--value:6rem;--gap:
 summary{cursor:pointer;padding:.4rem 0}#scale,#browse{scroll-margin-top:.75rem}
 @media(max-width:620px){.panel{--name:4.6rem;--value:3.7rem;--gap:.45rem;padding:.7rem}.station{font-size:.78rem}.reading small{font-size:.73rem}.axis{font-size:.72rem}.examples a,.browse button{font-size:.86rem}.panel .unit{font-size:.9rem}.panel p{font-size:.9rem}.panel .stamp{font-size:.78rem}}
 @media(max-width:460px){.axis>span{visibility:hidden}}
-details table{border-collapse:collapse;width:100%;max-width:32rem;font-variant-numeric:tabular-nums}
-details th{white-space:normal}details td:last-child,details th:last-child{text-align:right}
+details:where(:not(#station-view)) table{border-collapse:collapse;width:100%;max-width:32rem;font-variant-numeric:tabular-nums}
+details:where(:not(#station-view)) th{white-space:normal}details:where(:not(#station-view)) td:last-child,details:where(:not(#station-view)) th:last-child{text-align:right}
 
 .pair-filters{display:grid;grid-template-columns:1fr 1.5fr 1.5fr .7fr;gap:.65rem;margin-bottom:1.25rem}
 .pair-filters label{min-width:0}
@@ -174,8 +174,14 @@ h1,.intro h1 {font-size:clamp(1.72rem,4.3vw,2.85rem);max-width:none;line-height:
 #beach-matches a {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 .4rem;align-items:center;line-height:1.36;padding:.55rem .75rem;background:white;border-bottom:1px solid var(--line);text-decoration:none;overflow-wrap:anywhere}
 #beach-matches a:is(:focus,:hover) {background:#fff4c9;position:relative}
 #beach-matches a strong {text-decoration:underline;text-underline-offset:.15em}
-#beach-matches a span {color:#344d55;font-size:.86rem;grid-column:1}
-#beach-matches a small {grid-column:2;grid-row:1/3;font-variant-numeric:tabular-nums}
+#beach-matches a span {color:#344d55;font-size:.86rem}
+#beach-matches a small {grid-column:2;grid-row:1;font-variant-numeric:tabular-nums;font-weight:700}
+#beach-matches a span,.sample-preview {grid-column:1/-1}
+.sample-preview {font-weight:650;color:var(--ink);line-height:1.4}
+#beach-matches .sample-preview {margin-top:.35rem;font-size:.9rem;text-wrap:balance}
+#beach-notices {display:inline-block;font-size:.9rem;padding:.65rem 0;font-weight:650}
+#find:has(#beach-notices:not([hidden])) {margin-bottom:0}
+.home #find:has(#beach-notices:not([hidden])) + .lead {margin-top:0}
 #beach-more {margin-top:.6rem}
 #stations,#playas,#rainfall,#means {margin-top:.8rem}
 #station-options summary {font-weight:700;text-decoration:underline;text-underline-offset:.17em;color:#005a72;min-height:44px}
@@ -184,6 +190,11 @@ h1,.intro h1 {font-size:clamp(1.72rem,4.3vw,2.85rem);max-width:none;line-height:
 #summary {font-size:.9rem;color:#34535d}
 .beach-record .current {margin-top:.5rem}
 .beach-record .current h2 {font-size:1rem;letter-spacing:0}
+.beach-record .current .reading {grid-template-columns:auto 1fr}
+.beach-record .current .sample-preview {margin:0 0 .45rem;font-size:1rem}
+.beach-record .current .sample-preview .value {font-size:1.6rem}
+.beach-record .current .verdict {margin:.6rem 0 0}
+.beach-record summary,#station-view > summary {font-weight:650;min-height:44px;color:#005a72}
 .beach-record .action {display:inline-block;background:#d7f1f4;padding:.65rem .9rem;border-radius:.4rem;margin-bottom:.6rem}
 .beach-record .panel,.beach-record .sample-context,#stations .sample-context,#stations .panel {margin:.65rem 0}
 /* The heading and context above each figure already give its name and date.

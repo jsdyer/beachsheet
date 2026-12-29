@@ -79,7 +79,25 @@ def sources(index):
             f'<p>Source files checked {e(index["checked_at"][:10])}. Filters run in your browser using saved municipal records.</p></section>')
 
 
-def finder(index, profiles, coastal, ottawa, root=""):
+def station_preview(rows):
+    """Summarize one day without turning station readings into a beach average."""
+    if not rows:
+        return ''
+    if len({(r[2], r[3]) for r in rows}) != 1:
+        return 'See readings by indicator and unit'
+    indicator, unit = rows[0][2:4]
+    values = [r[4] for r in rows]
+    if all(isinstance(v, str) and v.isdecimal() for v in values):
+        low, high = min(values, key=int), max(values, key=int)
+        result = low if low == high else f'{low}–{high}'
+    else:
+        # Keep bounds, detection limits and missing results explicit.
+        result = ', '.join(str(reading(r)) for r in rows)
+    label = 'sample' if len(rows) == 1 else 'samples'
+    return f'{indicator} · {result} {unit} · {len(rows)} {label}'
+
+
+def finder(index, profiles, coastal, ottawa, data, root=""):
     """Publish local links for every searchable archive entry, including unprofiled stations."""
     entries = []
     profile = {p["key"]: p["path"] for p in profiles}
@@ -87,22 +105,33 @@ def finder(index, profiles, coastal, ottawa, root=""):
         href = ("results/" + profile[key] + "/" if key in profile else
                 "?" + urlencode({"beach": key}) + "#stations")
         day = beach["last_reported"]
-        entries.append((beach["name"], beach["city"], day or "No reported value", href))
+        rows = date_rows(read(data / key / (day[:4]+".json")), day) if day else []
+        city = beach["city"]
+        entries.append((beach["name"], city, day or "No reported value", href,
+                        station_preview(rows), city, index["cities"][city]["advisory"]))
     for archive in (ottawa, coastal):
         for site in archive["sites"]:
             city = site["city"].removeprefix("City of ")
             if archive is coastal and city != "Metro Vancouver":
                 city += " · Metro Vancouver"
-            entries.append((site["name"], city, means.numbers(site)[-1][0], "results/" + site["slug"] + "/"))
+            day, value = means.numbers(site)[-1]
+            unit, method = means.measure(archive is coastal)
+            preview = f'E. coli · {value:,.1f} {unit} ({method} geometric mean)'
+            authority = site["authority"]
+            entries.append((site["name"], city, day, "results/" + site["slug"] + "/",
+                            preview, authority, means.NOTICES[authority]))
     links = "".join(
-        f'<li><a href="{e(root + url)}"><strong>{e(name)}</strong> <span>{e(city)}</span>'
-        f'<small>{e(day)}</small></a></li>' for name, city, day, url in sorted(entries))
+        f'<li><a href="{e(root + url)}" data-authority="{e(label)}" data-notices="{e(notices)}">'
+        f'<strong>{e(name)}</strong><small>{e(day)}</small><span>{e(city)}</span>'
+        f'<div class="sample-preview">{e(preview)}</div></a></li>'
+        for name, city, day, url, preview, label, notices in sorted(entries))
     return ('<form id="find" role="search" aria-label="Beach histories" hidden><label for="beach-search">Beach or city</label>'
             '<div class="lookup"><input type="search" id="beach-search" placeholder="Try White Rock" '
             'autocomplete="off" enterkeyhint="search" aria-controls="beach-matches"><button>Find</button></div>'
             '<div id="beach-matches" hidden><p role="status" id="beach-total"></p>'
-            f'<ul>{links}</ul><button id="beach-more" type="button" hidden>Show all matches</button></div></form>'
-            f'<script defer src="{e(root)}find.js"></script>')
+            f'<ul>{links}</ul><button id="beach-more" type="button" hidden>Show all matches</button></div>'
+            '<a id="beach-notices" hidden></a></form>'
+            f'<script defer src="{e(root)}find.js?v=2"></script>')
 
 
 def result_page(data, p, index):
@@ -125,13 +154,13 @@ def result_page(data, p, index):
     desc = (f'{b["count"]:,} municipal sample records for {b["name"]}, dated {b["first"]} through {b["last"]}, '
             f'across {b["sites"]} station labels. {b["reported"]:,} have a reported result.')
     body = (f'<article class="beach-record"><p class="breadcrumb"><a href="../">Beach histories</a> / {e(b["city"])}</p>'
-            f'<h1>{e(b["name"])}</h1>'
+            f'<h1>{e(b["name"])}</h1><p class="sample-preview">{e(station_preview(sample))}</p>'
             f'<noscript><p>Station readings · {day}</p><aside><strong>For swimming today</strong>{authority(b["city"], s)}</aside></noscript>'
             + guides.saved(sample,b['name'],day,b['city'],index)
             + f'<p><a class="action" href="../../?{urlencode({"beach":key,"year":day[:4],"date":day})}">'
             'Explore this beach by date →</a></p>'
-            f'<section><h2>Station readings on {day}</h2><p>Most recent sample date with a reported value in this beach archive. '
-            'Each row is a station measurement on that date.</p>' + table(sample) +
+            f'<section><details><summary>Station readings · {day}</summary>' + table(sample) +
+            '</details>'
             f'<p><a href="../{guides.READ}">How to read the scale</a> · <a href="{guides.HEALTH}">Health Canada references</a>. Local decisions and earlier years may use other criteria.</p></section>'
             f'<p>{e(desc)}</p><p>Indicators include {e(", ".join(b["indicators"]))}. {b["count"]-b["reported"]:,} rows have no recorded result.</p>'
             '<section><h2>Sampling seasons</h2><ul class="seasons">' + "".join(years) + '</ul></section>'
@@ -155,10 +184,11 @@ def home(index, profiles, data, coastal_links, coastal, ottawa):
         ("date","Sample date",[("all","All dates")]+[(d,d) for d in dates],day),
         ("station","Station",[("all","All stations")]+[(s,s) for s in sorted({r[1] for r in rows})],"all")]
     fields = "".join(f'<label for="{k}">{label}<select id="{k}">{choices(options,val)}</select></label>' for k,label,options,val in controls)
-    return ('<div class="intro home"><h1>Beach water quality history</h1>'
-            + finder(index, profiles, coastal, ottawa)
+    return ('<div class="intro home"><h1>Beach water tests</h1>'
+            + finder(index, profiles, coastal, ottawa, data)
             + '<p class="lead">Historical tests only. For swimming today, check local notices and signs at the beach.</p>'
             + COMMITMENTS + '</div>'
+            '<details id="station-view" open><summary hidden>Explore Toronto and Halifax samples</summary>'
             '<section class="explorer" id="stations">'
             '<h2 id="place">' + e(b["name"]) + '</h2>'
             '<details id="station-options"><summary>Change beach, date or station</summary><div class="filters">'
@@ -175,7 +205,7 @@ def home(index, profiles, data, coastal_links, coastal, ottawa):
             '<h3>Original sample records</h3>'+table(sample)+'</section>'
             + '<h2>More station samples</h2><p>Toronto and Halifax publish individual measurements. '
             'Lower counts generally mean less evidence of fecal contamination.</p>' + guides.examples() +
-            f'<p><a href="results/{guides.READ}">How to read a beach test</a> · <a href="#coast">Ottawa and Metro Vancouver averages</a></p>'
+            f'<p><a href="results/{guides.READ}">How to read a beach test</a> · <a href="#coast">Ottawa and Metro Vancouver averages</a></p></details>'
             '<p class="rain-tabs"><strong>All collections</strong> · <a href="results/compare-beaches/">Compare two sites</a> · <a href="rain/">After the rain</a> · <a href="montevideo/">Montevideo beach flags</a> · <a class="study-jump" href="#crowds">Beach crowds ↓</a></p>'
             '<h2>Choose a collection</h2><p>Each date is the latest measurement anywhere in that archive. Individual beaches may have older readings.</p>'+guides.coverage(index,coastal,'results/',ottawa)+
             '<h3>Compare two sites in Ottawa or Metro Vancouver</h3>'+means.pairs('results/')+
@@ -243,7 +273,7 @@ def build(root=ROOT):
     render("results/"+guides.READ,*guides.reading_guide(index,data))
     render("results/"+guides.PLACES,*guides.provincial_guide(index,coastal,ottawa))
     render("results/","Ottawa, Metro Vancouver, Toronto and Halifax beach water histories","Browse historical station readings and compare municipal sampling seasons.",
-           '<h1>Beach sampling histories</h1>' + finder(index, profiles, coastal, ottawa, "../") +
+           '<h1>Beach histories</h1>' + finder(index, profiles, coastal, ottawa, data, "../") +
            '<p>Historical tests only. Check local notices and posted signs before swimming.</p><p><a href="compare-beaches/">Compare two Ottawa or Metro Vancouver sites</a> · <a href="#ottawa">Ottawa</a> · <a href="#metro">Metro Vancouver</a></p><h2>Toronto and Halifax station records</h2>'
            f'<p><a href="{guides.READ}">What do 54 and 42 mean?</a> · <a href="{guides.PLACES}">Reports by province</a></p>'+directory(index,profiles,"./")+means.listings(archives,"./"))
     for p in profiles:

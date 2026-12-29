@@ -1,6 +1,8 @@
 # Beach Sheet
 
-Type a beach or city on the home page or in [Beach histories](https://coolcode.ca/beachsheet/results/). Search runs locally over the published archive for Ottawa, Metro Vancouver, Toronto and Halifax. Select a match to open its dated history or station samples. Press Enter to open a single match. For current swimming conditions, check local notices and signs at the beach.
+Type a beach or city on the home page or in [Beach histories](https://coolcode.ca/beachsheet/results/). Each match shows its latest reported date and reading. Toronto and Halifax show the range across station samples, preserving bounds, non-detects and missing values individually. Ottawa shows a sampling-day geometric mean and Metro Vancouver shows a 30-day geometric mean. Select a match for its history, chart and original readings. Press Enter to open a single match.
+
+Search runs locally over the published archive. A single match also links directly to the local authority. For current swimming conditions, check local notices and signs at the beach.
 
 The home page starts with the last reported samples at Marie Curtis Park East Beach. Open **Change beach, date or station** for the municipality, beach, sampling season, day and station filters. The share link restores those selections. The [Montevideo explorer](https://coolcode.ca/beachsheet/montevideo/) shows separate municipal flag reports for Uruguay.
 

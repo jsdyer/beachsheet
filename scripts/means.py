@@ -24,6 +24,10 @@ def numbers(site):
     return [(d,v) for d,v in site['rows'] if v is not None]
 
 
+def measure(is_bc):
+    return ('MPN/100 mL', '30-day') if is_bc else ('per 100 mL', 'sampling-day')
+
+
 def pairs(prefix=''):
     links = []
     for region,a,b,day,label in REPORTS['pairs']:
@@ -60,8 +64,7 @@ def result(site,region,data):
     vals = numbers(site)
     day,value = vals[-1]
     is_bc = region=='metro'
-    unit = 'MPN/100 mL' if is_bc else 'per 100 mL'
-    method = '30-day' if is_bc else 'sampling-day'
+    unit, method = measure(is_bc)
     title = f'{name} {method} E. coli water quality history'
     desc = f'{site["city"]} · {len(vals):,} reported geometric means from {vals[0][0]} to {day}.'
     ref_url = 'https://www.vch.ca/en/media/7206' if authority=='Vancouver Coastal Health' else NOTICES[authority]
@@ -69,19 +72,22 @@ def result(site,region,data):
     end = max(250, value*1.1)
     query = urlencode(dict(region=region,a=key(site),year=day[:4],date=day))
     body = (f'<article class="beach-record"><p class="breadcrumb"><a href="../#{region}">All {REGIONS[region]} histories</a> / {e(site["city"])}</p><h1>{name}</h1>'
-            f'{metro_notice(data) if is_bc else ""}<section class="current"><h2>Last result in this archive</h2>'
+            f'<section class="current"><figure class="panel" style="--line-at:{20000/end}%">'
+            f'<figcaption>{name} · {day}</figcaption><h2>Latest in archive · {day}</h2>'
+            f'<p class="sample-preview">E. coli · <strong class="value">{value:,.1f}</strong> {unit}</p>'
+            f'<div class="reading"><span class="station">From zero</span>'
+            f'<span class="track" aria-hidden="true"><span class="bar{" high" if value>200 else ""}" style="width:{100*value/end}%"></span></span></div>'
+            f'<p class="verdict">This mean was {high} the reference line of 200.</p></figure>'
             f'<aside class="sample-context" data-city="{REGIONS[region]}" data-day="{day}">'
             f'<div><strong>Result date · {day}</strong><span>{method.capitalize()} geometric mean</span>'
             f'<small>Source checked {e(data["checked"][:10])} · Current conditions unknown</small></div>'
             f'<a href="{NOTICES[authority]}">Check {authority} for current beach notices</a></aside>'
-            f'<figure class="panel" style="--line-at:{20000/end}%"><figcaption>{name} · {day}</figcaption>'
-            f'<p>{method.capitalize()} E. coli mean · {unit}</p><div class="reading"><span class="station">From zero</span>'
-            f'<span class="track" aria-hidden="true"><span class="bar{" high" if value>200 else ""}" style="width:{100*value/end}%"></span></span>'
-            f'<strong class="value">{value:,.1f}</strong></div><p class="verdict">This mean was {high} the reference line of 200.</p>'
-            f'<p>The <a href="{ref_url}">{authority} geometric mean reference</a> gives context across years. '
-            'A result alone cannot tell you whether swimming is allowed or safe.</p></figure>'
+            f'{metro_notice(data) if is_bc else ""}'
+            '<p>A result alone cannot tell you whether swimming is allowed or safe. Follow posted signs.</p>'
             f'<a class="action" href="../{COMPARE}?{e(query)}">Compare with another site →</a>'
-            f'<p>{e(desc)}</p><p>{NOTES[region]} Follow posted signs.</p>'
+            '<details><summary>How to read this result</summary>'
+            f'<p>The <a href="{ref_url}">{authority} geometric mean reference</a> gives context across years.</p>'
+            f'<p>{e(desc)}</p><p>{NOTES[region]}</p></details>'
             '<p><a href="../reading-beach-samples/">How does this differ from a single sample?</a></p></section>'
             '<section><h2>Results by year</h2><p>Open a year to see the reported dates. A dash means no numeric result. Values are rounded to one decimal.</p>')
     for year in sorted({d[:4] for d,v in site['rows']},reverse=True):

@@ -6,24 +6,44 @@
   const box = byId('beach-matches');
   const more = byId('beach-more');
   const status = byId('beach-total');
+  const notices = byId('beach-notices');
+  const stations = byId('station-view');
   const normalize = value => value.normalize('NFD').replace(/\p{M}/gu, '')
     .toLowerCase().replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const places = Array.from(box.querySelectorAll('li'), li => ({
     li, link:li.querySelector('a'),
     name:normalize(li.querySelector('strong').textContent + ' ' + li.querySelector('span').textContent)
   }));
+  let visible = new Set(places);
   function update(submit = false, showAll = false) {
     const text = normalize(field.value);
     const words = text.split(' ');
     box.hidden = !submit && !showAll && !field.value.trim();
+    // Separate a lookup from the unrelated example, without changing a shared selection.
+    if (stations && !location.search && !location.hash) {
+      const summary = stations.querySelector('summary');
+      if (summary.hidden !== box.hidden) {
+        summary.hidden = box.hidden;
+        stations.open = box.hidden;
+      }
+    }
+    notices.hidden = true;
     if (box.hidden) return;
     const matches = !text && field.value.trim() ? []
       : places.filter(place => words.every(word => place.name.includes(word)));
     const limit = showAll ? matches.length : 5;
-    const visible = new Set(matches.slice(0,limit));
-    for (const place of places) place.li.hidden = !visible.has(place);
+    const next = new Set(matches.slice(0,limit));
+    for (const place of visible) if (!next.has(place)) place.li.hidden = true;
+    for (const place of next) if (!visible.has(place)) place.li.hidden = false;
+    visible = next;
+    if (matches.length === 1) {
+      const data = matches[0].link.dataset;
+      notices.href = data.notices;
+      notices.textContent = data.authority + ' notices';
+      notices.hidden = false;
+    }
     status.textContent = matches.length
-      ? matches.length + (matches.length === 1 ? ' match' : ' matches') + ' · latest archived results'
+      ? matches.length === 1 ? 'Latest archived result' : matches.length + ' matches · latest archived results'
       : 'No matches. Try a shorter name, Toronto, Halifax, Ottawa or Metro Vancouver.';
     more.hidden = matches.length <= limit;
     if (showAll) matches[5]?.link.focus();
