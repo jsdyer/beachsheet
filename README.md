@@ -98,3 +98,11 @@ Original [publisher record](https://data.novascotia.ca/d/ak4w-ymqm) and [downloa
 ### Expand or customize the crowds view
 
 Run `python3 scripts/crowds.py` or pass a saved download as the first argument. For a new edition, review the fields, coverage, publication terms, and methodology. Pin a newly reviewed SHA-256, captured date and expected row count in `scripts/crowds.json` and adjust its defaults if desired. Rerun the importer and keep prior files. Update the dated URL in `web/crowds.mjs`, the linked HTML and guide, then check the anchors in `tests/test_crowds.py`. Use the normal test, build, browser and main-branch Pages steps before resyncing the CoolCode guide and manifest.
+
+### Independent Metro Vancouver recovery
+
+If the weekly collector retains an earlier Metro Vancouver archive after a network failure, the optional VPS collector can check the two public Metro Vancouver layers. It reads the full site list, all history IDs and all history pages. A missing page, duplicate ID, changed site identity or failed request stops collection. This cannot update the Toronto, Halifax or Ottawa clocks.
+
+The watchdog sends a digest covering every configured site and row, along with each series length and its last 32 observations. This keeps the compressed evidence small. The receiver reconstructs the complete series from the prior archive and compares the digest. A previously published value cannot change or disappear. More than 32 additional observations at one site, revisions and changed coverage need a normal full refresh and review. Only a complete match advances Metro Vancouver’s date and retires the warning.
+
+Before enabling or changing collection, run the normal offline tests and build. Pin `metro-sites.json` and the files `acquire.py`, `metro.py`, `refresh.py`, `sources.py` and `vps_recovery.py` under `scripts/` in the [source-recovery manifest](https://github.com/jsdyer/jsdyer.github.io/blob/main/services/source-recovery/README.md). Upgrade the separate VPS collector. Only a fresh watchdog App dispatch to `vps-recovery.yml` on main is accepted. The receiver runs the tests, offline build and browser checks before committing the two verified files and deploying Pages. Compare `metro_checked_at` and `metro_retained` in the published `data/status.json`.

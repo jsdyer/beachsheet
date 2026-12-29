@@ -22,21 +22,26 @@ LICENCE = 'https://open-data-portal-metrovancouver.hub.arcgis.com/pages/Open%20G
 NOTICES = {'Vancouver Coastal Health':ADVISORIES, 'Fraser Health':FRASER}
 
 
-def query(layer, **params):
+def query(layer, *, read=None, **params):
     url = layer + '/query?' + urlencode(dict(f='json', returnGeometry='false', **params))
-    data = json.loads(fetch(url))
+    data = json.loads((read or fetch)(url))
     if 'error' in data:
         raise ValueError(f'ArcGIS query failed on {layer}: {data["error"]}')
     return data
 
 
-def retrieve():
-    labels = query(SITES,where='1=1',outFields='BeachName,HealthAuthority,Municipality,DataTag')
+def retrieve(*, read=None):
+    labels = query(SITES,read=read,where='1=1',outFields='BeachName,HealthAuthority,Municipality,DataTag')
     if labels.get('exceededTransferLimit'):
         raise ValueError('Incomplete Metro site list')
-    ids = sorted(query(HISTORY,where='1=1',returnIdsOnly='true')['objectIds'])
+    inventory = query(HISTORY,read=read,where='1=1',returnIdsOnly='true')
+    ids = inventory['objectIds']
+    if (inventory.get('exceededTransferLimit') or not isinstance(ids, list) or not ids
+            or any(type(i) is not int for i in ids) or len(ids) != len(set(ids))):
+        raise ValueError('Incomplete Metro Vancouver identifier inventory')
+    ids.sort()
     def page(i):
-        rows = query(HISTORY,where='1=1',resultOffset=i,resultRecordCount=1000,
+        rows = query(HISTORY,read=read,where='1=1',resultOffset=i,resultRecordCount=1000,
                      orderByFields='OBJECTID ASC',outFields='OBJECTID,pi_tag,PI_TIMESTAMP,PI_VALUE,PI_STATUS')['features']
         if [r['attributes']['OBJECTID'] for r in rows] != ids[i:i+1000]:
             raise ValueError('Incomplete Metro Vancouver date history')
