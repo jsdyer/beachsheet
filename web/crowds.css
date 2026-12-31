@@ -24,6 +24,9 @@
 #crowds #crowds-show .shore-controls button{flex:none;padding:.35rem .68rem;font-size:1.25rem}
 #crowds #crowds-show .shore-controls label{flex:1 1 6rem}
 #crowds h3{font-size:1.18rem;line-height:1.25;margin:1rem 0 .2rem}
+#crowds-2026{display:block;margin-top:1.2rem;padding:1rem 1.15rem;background:#fffaf0;border-inline-start:.34rem solid var(--tone);border-radius:.5rem}
+#crowds-2026 h3:first-child{margin-top:0}
+#crowds-2026 p:last-child{margin-bottom:0}
 #crowds .shore-board{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
 #crowds .shore-board>div{min-width:0}
 #crowds .shore-board button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.1rem .5rem;width:100%;text-align:left;font-weight:650;padding:.32rem .55rem;margin-bottom:.28rem;background:#fff;color:var(--ink);font-size:.95rem}

@@ -93,6 +93,8 @@ The [Lifeguard Beach Counts file](https://data.novascotia.ca/d/ak4w-ymqm) contai
 
 Check this file annually for additional seasons and confirm coverage before adding them. This view is independent of sample and flag refreshes.
 
+The separate 2026 note cites the [Nova Scotia Lifeguard Service season report, page 4](https://fliphtml5.com/aobyz/vlbq/4/). The report sums available daily maxima in column H of the Beach Captain Daily Update from June 24 through September 1, reviewed September 13, 2026. Summing the 24 location rows gives 166,402 across 1,151 reporting days counted separately by location. A person can appear repeatedly. Missing dates stay out of the totals. Verify the number of observations per day and the area covered before comparing these figures with the provincial series. Keep this note outside the archived JSON and rankings.
+
 Original [publisher record](https://data.novascotia.ca/d/ak4w-ymqm) and [download](https://data.novascotia.ca/api/v3/views/ak4w-ymqm/export.csv). This is a separate, reviewed edition, with no change to the primary tool's refresh cadence. Selections stay in this tab unless you share the generated link.
 
 ### Expand or customize the crowds view
